@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="indigo" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yamaha DM3 Setup Studio v5</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6.4.0 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: 'var(--brand-50)', 100: 'var(--brand-100)', 200: 'var(--brand-200)',
+              300: 'var(--brand-300)', 400: 'var(--brand-400)', 500: 'var(--brand-500)',
+              600: 'var(--brand-600)', 700: 'var(--brand-700)', 800: 'var(--brand-800)',
+              900: 'var(--brand-900)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Dynamic 4-Color Brand Theme Engine */
+    :root, [data-theme="indigo"] {
+      --brand-50: #eef2ff; --brand-100: #e0e7ff; --brand-200: #c7d2fe; --brand-300: #a5b4fc;
+      --brand-400: #818cf8; --brand-500: #6366f1; --brand-600: #4f46e5; --brand-700: #4338ca;
+      --brand-800: #3730a3; --brand-900: #312e81;
+    }
+    [data-theme="amber"] {
+      --brand-50: #fffbeb; --brand-100: #fef3c7; --brand-200: #fde68a; --brand-300: #fcd34d;
+      --brand-400: #fbbf24; --brand-500: #f59e0b; --brand-600: #d97706; --brand-700: #b45309;
+      --brand-800: #92400e; --brand-900: #78350f;
+    }
+    [data-theme="emerald"] {
+      --brand-50: #ecfdf5; --brand-100: #d1fae5; --brand-200: #a7f3d0; --brand-300: #6ee7b7;
+      --brand-400: #34d399; --brand-500: #10b981; --brand-600: #059669; --brand-700: #047857;
+      --brand-800: #065f46; --brand-900: #064e3b;
+    }
+    [data-theme="rose"] {
+      --brand-50: #fff1f2; --brand-100: #ffe4e6; --brand-200: #fecdd3; --brand-300: #fda4af;
+      --brand-400: #fb7185; --brand-500: #f43f5e; --brand-600: #e11d48; --brand-700: #be123c;
+      --brand-800: #9f1239; --brand-900: #881337;
+    }
+
+    /* Dark Booth (Default) vs Light Studio Surface Tokens */
+    [data-mode="dark"] {
+      --bg-outer: #020617;
+      --bg-app: #0b1120;
+      --bg-surface: #131d33;
+      --bg-subtle: #1a2640;
+      --bg-header: rgba(11, 17, 32, 0.90);
+      --border-main: #253453;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+    }
+    [data-mode="light"] {
+      --bg-outer: #cbd5e1;
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.92);
+      --border-main: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-soft: #64748b;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-shell { background-color: var(--bg-app); }
+    .surface-card { background-color: var(--bg-surface); border-color: var(--border-main); color: var(--text-main); }
+    .surface-subtle { background-color: var(--bg-subtle); border-color: var(--border-main); }
+    .surface-header { background-color: var(--bg-header); border-color: var(--border-main); }
+    .border-token { border-color: var(--border-main); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .text-soft { color: var(--text-soft); }
+
+    /* Custom Scrollbars */
+    .studio-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .studio-scroll::-webkit-scrollbar-track { background: transparent; }
+    .studio-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .studio-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    /* Animated Signal Flow Arrows inside Workflow SVGs */
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    body.animate-flow .flow-line { stroke-dasharray: 8 6; animation: flowDash 0.9s linear infinite; }
+
+    /* Interactive SVG Hotspots (I/O Map) */
+    .io-hotspot { cursor: pointer; transition: filter 0.16s ease, opacity 0.18s ease; }
+    .io-hotspot:hover { filter: brightness(1.22); }
+    .io-hotspot.active rect, .io-hotspot.active circle { stroke: var(--brand-400) !important; stroke-width: 2.5px !important; }
+    .io-disabled { opacity: 0.3; cursor: not-allowed !important; }
+
+    /* Vertical Console Faders (Live Control & Signal Lab) */
+    input[type="range"].v-fader {
+      -webkit-appearance: none; appearance: none;
+      width: 136px; height: 28px; background: transparent;
+      transform: rotate(-90deg); transform-origin: center; cursor: pointer;
+    }
+    input[type="range"].v-fader:disabled { opacity: 0.55; cursor: not-allowed; }
+    input[type="range"].v-fader::-webkit-slider-runnable-track {
+      height: 6px; border-radius: 999px; background: #1e293b; border: 1px solid #020617;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
+    }
+    input[type="range"].v-fader::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 26px; margin-top: -11px; border-radius: 4px;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 45%, #334155 50%, #e2e8f0 55%, #94a3b8 100%);
+      border: 1px solid #020617; box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    input[type="range"].v-fader.sof-mix::-webkit-slider-thumb {
+      background: linear-gradient(180deg, #fef3c7 0%, #fbbf24 45%, #78350f 50%, #fcd34d 55%, #d97706 100%);
+    }
+    input[type="range"].v-fader.sof-fx::-webkit-slider-thumb {
+      background: linear-gradient(180deg, #e0e7ff 0%, #818cf8 45%, #312e81 50%, #a5b4fc 55%, #6366f1 100%);
+    }
+    input[type="range"].v-fader.master-fader::-webkit-slider-thumb {
+      background: linear-gradient(180deg, #fecdd3 0%, #fb7185 45%, #881337 50%, #fda4af 55%, #e11d48 100%);
+    }
+
+    input[type="range"].v-fader-sm {
+      -webkit-appearance: none; appearance: none;
+      width: 112px; height: 24px; background: transparent;
+      transform: rotate(-90deg); transform-origin: center; cursor: pointer;
+    }
+    input[type="range"].v-fader-sm::-webkit-slider-runnable-track {
+      height: 6px; border-radius: 999px; background: #334155; border: 1px solid #0f172a;
+    }
+    input[type="range"].v-fader-sm::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 18px; height: 22px; margin-top: -9px; border-radius: 4px;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 48%, #475569 52%, #e2e8f0 100%);
+      border: 1px solid #0f172a; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    }
+
+    .meter-fill { transition: height 0.09s linear, width 0.12s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .tab-pane { animation: fadeUp 0.18s ease-out; }
+
+    /* Print Stylesheet */
+    @media print {
+      body { height: auto !important; overflow: visible !important; background: #fff !important; color: #000 !important; }
+      header, nav, .no-print, #toastWrap, .modal-overlay { display: none !important; }
+      .app-shell { max-width: 100% !important; box-shadow: none !important; overflow: visible !important; background: #fff !important; }
+      main { overflow: visible !important; padding: 0 !important; }
+      .surface-card, .surface-subtle { background: #fff !important; color: #000 !important; border-color: #cbd5e1 !important; }
+      .workflow-step-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body class="h-[100dvh] flex flex-col overflow-hidden animate-flow">
+
+  <!-- ==================== CENTERED APP SHELL ==================== -->
+  <div class="app-shell flex flex-col h-full w-full max-w-6xl mx-auto shadow-2xl overflow-hidden relative">
+
+    <!-- ==================== PINNED HEADER ==================== -->
+    <header class="shrink-0 surface-header backdrop-blur-md border-b z-30 no-print">
+      <div class="px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Title & Badges -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <i class="fa-solid fa-sliders text-sm"></i>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">DM3 Setup Studio</h1>
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-brand-600/20 text-brand-400 border border-brand-500/40">v5</span>
+            <span id="headerProgressPill" class="hidden sm:inline-flex text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-700/70 text-slate-200 border border-slate-600/60">0/25</span>
+          </div>
+        </div>
+
+        <!-- Model Switcher, Swatches, Dark/Light & Action Buttons -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="inline-flex p-0.5 rounded-xl surface-subtle border text-[10px] sm:text-[11px] font-bold" role="group" aria-label="DM3 Model Switcher">
+            <button id="btnModelDM3" onclick="setModel('DM3')" class="px-2 sm:px-2.5 py-1 rounded-lg transition-all">DM3 <span class="hidden md:inline font-normal opacity-80">Dante</span></button>
+            <button id="btnModelDM3S" onclick="setModel('DM3S')" class="px-2 sm:px-2.5 py-1 rounded-lg transition-all">DM3 <span class="hidden md:inline font-normal opacity-80">Standard</span></button>
+          </div>
+          <!-- Theme Swatches (visible on sm+) -->
+          <div class="hidden sm:flex items-center gap-1 px-1.5 py-1 rounded-xl surface-subtle border" title="Theme Color">
+            <button onclick="setTheme('indigo')" data-tdot="indigo" class="w-3.5 h-3.5 rounded-full bg-indigo-500 transition-transform" aria-label="Indigo Theme"></button>
+            <button onclick="setTheme('amber')" data-tdot="amber" class="w-3.5 h-3.5 rounded-full bg-amber-500 transition-transform" aria-label="Amber Theme"></button>
+            <button onclick="setTheme('emerald')" data-tdot="emerald" class="w-3.5 h-3.5 rounded-full bg-emerald-500 transition-transform" aria-label="Emerald Theme"></button>
+            <button onclick="setTheme('rose')" data-tdot="rose" class="w-3.5 h-3.5 rounded-full bg-rose-500 transition-transform" aria-label="Rose Theme"></button>
+          </div>
+          <button onclick="toggleMode()" id="btnHeaderMode" class="w-8 h-8 rounded-xl surface-subtle border flex items-center justify-center hover:text-brand-400 transition-colors" title="Toggle Dark Booth / Light Studio" aria-label="Toggle Dark or Light Mode">
+            <i class="fa-solid fa-sun text-xs text-amber-400"></i>
+          </button>
+          <button onclick="openModal('toolkitModal')" class="w-8 h-8 rounded-xl surface-subtle border flex items-center justify-center text-brand-400 hover:bg-brand-600 hover:text-white transition-colors" title="Soundcheck Toolkit" aria-label="Soundcheck Toolkit">
+            <i class="fa-solid fa-wave-square text-xs"></i>
+          </button>
+          <button onclick="openSettingsModal()" class="w-8 h-8 rounded-xl surface-subtle border flex items-center justify-center hover:text-brand-400 transition-colors" title="Settings, Backup & Reset" aria-label="Settings and Backup">
+            <i class="fa-solid fa-gear text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SCROLLABLE WORKSPACE ==================== -->
+    <main id="mainScroll" class="flex-1 overflow-y-auto studio-scroll p-3 sm:p-4 pb-6 space-y-4">
+
+      <!-- ================= TAB 1: LIVE CONTROL (NEW HERO FEATURE) ================= -->
+      <section id="tab-live" class="tab-pane space-y-3">
+        <!-- Origin-Aware Connection Banner (http: local bridge / https: mixed content / file:) -->
+        <div id="originBanner" class="hidden rounded-2xl border p-3 text-xs flex items-start gap-2.5"></div>
+
+        <!-- 1. Connection Control Card -->
+        <div class="surface-card rounded-2xl border p-3.5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-brand-600/20 text-brand-400 flex items-center justify-center"><i class="fa-solid fa-tower-control text-xs"></i></div>
+              <div>
+                <h2 class="text-xs sm:text-sm font-extrabold">DM3 IP Control Surface</h2>
+                <p class="text-[10px] text-soft">Local HTTP + WebSocket Bridge · SCP (TCP 49280) &amp; OSC (UDP 49900)</p>
+              </div>
+            </div>
+            <!-- Mode Toggle -->
+            <div class="inline-flex p-0.5 rounded-xl surface-subtle border text-[11px] font-bold" role="group" aria-label="Control Mode">
+              <button id="btnLiveDemo" onclick="setLiveMode('demo')" class="px-2.5 py-1 rounded-lg transition-all">Demo (Simulated)</button>
+              <button id="btnLiveBridge" onclick="setLiveMode('bridge')" class="px-2.5 py-1 rounded-lg transition-all">Live Bridge (WS)</button>
+            </div>
+          </div>
+
+          <!-- Inputs Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <label class="block">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-semibold text-soft">Bridge WebSocket URL</span>
+                <button id="btnUseHost" type="button" onclick="useCurrentHostWs()" class="hidden text-[9px] font-mono font-bold text-emerald-400 hover:underline">Use Current Host</button>
+              </div>
+              <input id="liveWsUrl" type="text" value="ws://localhost:8080" oninput="saveLiveConfig()" placeholder="ws://localhost:8080" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <div class="flex items-center gap-1.5 mt-1">
+                <button type="button" onclick="testBridgeHealth()" class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded surface-subtle border hover:border-brand-500 flex items-center gap-1">
+                  <i class="fa-solid fa-heart-pulse text-emerald-400"></i>Test /health
+                </button>
+                <span id="healthBadge" class="text-[9px] font-mono text-soft truncate"></span>
+              </div>
+            </label>
+            <label class="block">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-semibold text-soft">DM3 Console IPv4</span>
+                <span id="ipValidBadge" class="text-[9px] font-mono font-bold text-emerald-400">Valid</span>
+              </div>
+              <input id="liveHost" type="text" value="192.168.0.128" oninput="validateLiveIp(); saveLiveConfig();" placeholder="192.168.0.128" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <div class="flex flex-wrap gap-1 mt-1">
+                <button type="button" onclick="setPresetIp('192.168.0.128')" class="text-[9px] font-mono px-1.5 py-0.5 rounded surface-subtle border hover:border-brand-500">192.168.0.128</button>
+                <button type="button" onclick="setPresetIp('192.168.1.10')" class="text-[9px] font-mono px-1.5 py-0.5 rounded surface-subtle border hover:border-brand-500">192.168.1.10</button>
+              </div>
+            </label>
+            <label class="block">
+              <span class="text-[10px] font-semibold text-soft">Protocol</span>
+              <select id="liveProtocol" onchange="onProtocolChange()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="scp">SCP — TCP 49280 (2-way sync)</option>
+                <option value="osc">OSC — UDP 49900 (send/recv)</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-[10px] font-semibold text-soft">Target Port</span>
+              <input id="livePort" type="number" min="1" max="65535" value="49280" oninput="validateLiveIp(); saveLiveConfig();" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </label>
+          </div>
+
+          <!-- Action Buttons & Dual Status Indicators -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-token">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnLiveConnect" onclick="toggleLiveConnection()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-plug"></i><span>Connect Bridge &amp; DM3</span>
+              </button>
+              <button onclick="sendLivePing()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold surface-subtle border hover:border-brand-500 transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-satellite-dish"></i><span>Ping</span>
+              </button>
+              <button onclick="openBridgeModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-file-code"></i><span>Bridge Script</span>
+              </button>
+            </div>
+            <!-- Dual Status Bar -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span id="bridgeWsBadge" class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Bridge WS: DEMO</span>
+              <span id="dm3SockBadge" class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">DM3: SIM</span>
+              <span id="liveLatency" class="px-2 py-0.5 rounded surface-subtle border text-soft">ping: 2 ms</span>
+              <span id="liveActiveTarget" class="hidden md:inline-block px-2 py-0.5 rounded surface-subtle border text-brand-400">Active: 192.168.0.128:49280</span>
+            </div>
+          </div>
+          <!-- Protocol Transparency Note -->
+          <div class="text-[10.5px] text-soft bg-slate-900/40 border border-token rounded-xl px-3 py-1.5">
+            <i class="fa-solid fa-circle-info text-brand-400 mr-1"></i>
+            <strong>Protocol Note:</strong> SCP uses Yamaha <code class="font-mono text-muted">MIXER:Current/...</code> text syntax (<code class="font-mono">InCh/Fader/Level</code>, <code class="font-mono">InCh/Fader/On</code>, <code class="font-mono">Mix/Fader/Level</code>, <code class="font-mono">Mtx/Fader/Level</code>, <code class="font-mono">St/Fader/Level</code>, <code class="font-mono">ssrecall_ex</code>). In OSC mode, customize commands in the Raw Command console to match Yamaha's official <em>DM3 OSC Specifications PDF</em>.
+          </div>
+        </div>
+
+        <!-- 1. Connection Control Card -->
+        <div class="surface-card rounded-2xl border p-3.5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-brand-600/20 text-brand-400 flex items-center justify-center"><i class="fa-solid fa-tower-control text-xs"></i></div>
+              <div>
+                <h2 class="text-xs sm:text-sm font-extrabold">DM3 IP Control Surface</h2>
+                <p class="text-[10px] text-soft">Local WebSocket Bridge · SCP (TCP 49280) &amp; OSC (UDP 49900)</p>
+              </div>
+            </div>
+            <!-- Mode Toggle -->
+            <div class="inline-flex p-0.5 rounded-xl surface-subtle border text-[11px] font-bold" role="group" aria-label="Control Mode">
+              <button id="btnLiveDemo" onclick="setLiveMode('demo')" class="px-2.5 py-1 rounded-lg transition-all">Demo (Simulated)</button>
+              <button id="btnLiveBridge" onclick="setLiveMode('bridge')" class="px-2.5 py-1 rounded-lg transition-all">Live Bridge (WS)</button>
+            </div>
+          </div>
+
+          <!-- Inputs Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <label class="block">
+              <span class="text-[10px] font-semibold text-soft">Bridge WebSocket URL</span>
+              <input id="liveWsUrl" type="text" value="ws://127.0.0.1:8080" oninput="saveLiveConfig()" placeholder="ws://127.0.0.1:8080" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </label>
+            <label class="block">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-semibold text-soft">DM3 Console IPv4</span>
+                <span id="ipValidBadge" class="text-[9px] font-mono font-bold text-emerald-400">Valid</span>
+              </div>
+              <input id="liveHost" type="text" value="192.168.0.128" oninput="validateLiveIp(); saveLiveConfig();" placeholder="192.168.0.128" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <div class="flex flex-wrap gap-1 mt-1">
+                <button type="button" onclick="setPresetIp('192.168.0.128')" class="text-[9px] font-mono px-1.5 py-0.5 rounded surface-subtle border hover:border-brand-500">192.168.0.128</button>
+                <button type="button" onclick="setPresetIp('192.168.1.10')" class="text-[9px] font-mono px-1.5 py-0.5 rounded surface-subtle border hover:border-brand-500">192.168.1.10</button>
+              </div>
+            </label>
+            <label class="block">
+              <span class="text-[10px] font-semibold text-soft">Protocol</span>
+              <select id="liveProtocol" onchange="onProtocolChange()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="scp">SCP — TCP 49280 (2-way sync)</option>
+                <option value="osc">OSC — UDP 49900 (send only)</option>
+              </select>
+            </label>
+            <label class="block">
+              <span class="text-[10px] font-semibold text-soft">Target Port</span>
+              <input id="livePort" type="number" min="1" max="65535" value="49280" oninput="saveLiveConfig()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </label>
+          </div>
+
+          <!-- Action Buttons & Status Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-token">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnLiveConnect" onclick="toggleLiveConnection()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-plug"></i><span>Connect</span>
+              </button>
+              <button onclick="sendSyncAll()" class="px-3 py-1.5 rounded-xl text-xs font-bold surface-subtle border hover:border-brand-500 transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate"></i><span>Sync All</span>
+              </button>
+              <button onclick="openBridgeModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold surface-subtle border hover:border-brand-500 text-cyan-400 transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-file-code"></i><span>Bridge Script</span>
+              </button>
+            </div>
+            <!-- Status Bar -->
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+              <span id="liveStatusBadge" class="px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">● DEMO</span>
+              <span id="liveModelInfo" class="px-2 py-0.5 rounded surface-subtle border text-muted">devinfo: DM3-SIM</span>
+              <span id="liveLatency" class="px-2 py-0.5 rounded surface-subtle border text-soft">ping: 2 ms</span>
+              <span id="liveActiveTarget" class="hidden md:inline-block px-2 py-0.5 rounded surface-subtle border text-brand-400">Active: 192.168.0.128:49280</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Interactive Digital Mixer Surface -->
+        <div class="surface-card rounded-2xl border p-3 shadow-sm space-y-3">
+          <!-- Safety Controls Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-token">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnLockFaders" onclick="toggleFaderLock()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5" aria-pressed="false">
+                <i class="fa-solid fa-lock-open"></i><span>Lock Faders</span>
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl surface-subtle border text-[11px] font-semibold cursor-pointer">
+                <input id="chkConfirmScene" type="checkbox" onchange="state.live.confirmScene=this.checked;saveState()" class="accent-brand-600 rounded" />
+                <span>Confirm Scene Recall</span>
+              </label>
+              <button onclick="openMuteAllModal()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-600/15 border border-rose-500/40 text-rose-400 hover:bg-rose-600 hover:text-white transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-volume-xmark"></i><span>Mute All Inputs</span>
+              </button>
+            </div>
+
+            <!-- Sends on Fader Dropdown -->
+            <div class="flex items-center gap-2">
+              <span id="sofBadge" class="text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">MAIN ST</span>
+              <select id="liveSofSelect" onchange="setLiveSofBus(this.value)" aria-label="Sends on Fader Bus" class="px-2.5 py-1.5 rounded-xl surface-subtle border text-[11px] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="main">Main ST</option>
+                <option value="mix1">MIX 1</option>
+                <option value="mix2">MIX 2</option>
+                <option value="mix3">MIX 3</option>
+                <option value="mix4">MIX 4</option>
+                <option value="mix5">MIX 5</option>
+                <option value="mix6">MIX 6</option>
+                <option value="fx1">FX 1</option>
+                <option value="fx2">FX 2</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Bank Selector Tabs -->
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Mixer Fader Banks">
+            <button onclick="setLiveBank('ch1_8')" data-bank-btn="ch1_8" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all">CH 1–8</button>
+            <button onclick="setLiveBank('ch9_16')" data-bank-btn="ch9_16" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all">CH 9–16</button>
+            <button onclick="setLiveBank('mix_fx')" data-bank-btn="mix_fx" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all">MIX 1–6 / FX 1–2</button>
+            <button onclick="setLiveBank('mtx_st')" data-bank-btn="mtx_st" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all">MTX / ST</button>
+          </div>
+
+          <!-- Console Surface: 8 Strips + Pinned Stereo Master -->
+          <div class="flex flex-col lg:flex-row gap-2">
+            <div class="flex-1 overflow-x-auto studio-scroll pb-1">
+              <div id="liveFaderGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 min-w-[260px] lg:min-w-[660px]"></div>
+            </div>
+            <!-- Pinned Stereo Master Strip -->
+            <div id="liveMasterStrip" class="shrink-0 lg:w-[104px] bg-slate-950 rounded-xl border border-rose-500/40 p-2 flex lg:flex-col items-center justify-between gap-2 text-white shadow-inner"></div>
+          </div>
+        </div>
+
+        <!-- 3. Scene Recall Strip -->
+        <div class="surface-card rounded-2xl border p-3 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold"><i class="fa-solid fa-bookmark text-brand-400 mr-1.5"></i>Scene Recall</span>
+              <div class="inline-flex p-0.5 rounded-lg surface-subtle border text-[10px] font-mono font-bold">
+                <button id="btnSceneBankA" onclick="setSceneBank('A')" class="px-2 py-0.5 rounded">A</button>
+                <button id="btnSceneBankB" onclick="setSceneBank('B')" class="px-2 py-0.5 rounded">B</button>
+              </div>
+              <input id="sceneNumInput" type="number" min="1" max="100" value="1" class="w-16 px-2 py-1 rounded-lg surface-subtle border font-mono text-xs text-center" aria-label="Scene Number 1 to 100" />
+              <button onclick="recallSceneFromInput()" class="px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white">Recall</button>
+            </div>
+            <span class="text-[10px] text-soft">Double-tap any Quick Scene to rename</span>
+          </div>
+          <div id="quickScenesGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <!-- 4. Collapsible Live Protocol Monitor (TX / RX Console) -->
+        <div class="surface-card rounded-2xl border overflow-hidden shadow-sm">
+          <button onclick="toggleProtoMonitor()" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-800/20 transition-colors">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-terminal text-brand-400 text-xs"></i>
+              <span class="text-xs font-extrabold">Live Protocol Monitor (TX / RX Console)</span>
+              <span id="logCountBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded surface-subtle border text-soft">0</span>
+            </div>
+            <i id="protoChevron" class="fa-solid fa-chevron-down text-xs text-soft transition-transform"></i>
+          </button>
+          <div id="protoMonitorBody" class="hidden border-t border-token p-3 space-y-2.5 bg-slate-950/60">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-1" id="logFilterPills">
+                <button onclick="setLogFilter('ALL')" data-lfilt="ALL" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border">All</button>
+                <button onclick="setLogFilter('TX')" data-lfilt="TX" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border">TX</button>
+                <button onclick="setLogFilter('RX')" data-lfilt="RX" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border">RX</button>
+                <button onclick="setLogFilter('SYS')" data-lfilt="SYS" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border">SYS</button>
+                <button onclick="setLogFilter('ERR')" data-lfilt="ERR" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border">ERR</button>
+              </div>
+              <div class="flex gap-1.5">
+                <button id="btnLogPause" onclick="toggleLogPause()" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold surface-subtle border">Pause</button>
+                <button onclick="clearProtoLogs()" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold surface-subtle border hover:border-rose-400">Clear</button>
+              </div>
+            </div>
+            <div id="protoLogList" class="h-44 overflow-y-auto studio-scroll rounded-xl bg-slate-950 border border-slate-800 p-2 font-mono text-[10.5px] space-y-1"></div>
+            <div class="flex gap-1.5">
+              <input id="rawCmdInput" type="text" placeholder="set MIXER:Current/InCh/Fader/Level 0 0 0  or  /ch/1/fdr 0.0" onkeydown="if(event.key==='Enter')sendRawCommand()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <button onclick="sendRawCommand()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shrink-0">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: FLOWS (Workflows from v3) ================= -->
+      <section id="tab-flows" class="tab-pane hidden space-y-3">
+        <div id="wfCategoryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print"></div>
+        <div class="surface-card rounded-2xl border p-3 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="wfSubModeBar" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-center gap-1.5 no-print">
+              <button id="btnFlowAnim" onclick="toggleFlowAnim()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt"></i><span class="hidden sm:inline">Signal Anim</span>
+              </button>
+              <button onclick="window.print()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold surface-subtle border hover:border-brand-500 flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i><span class="hidden sm:inline">Print Guide</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-semibold text-muted">Workflow Progress</span>
+              <span id="wfProgressPct" class="font-mono font-bold text-brand-400">0/6 · 0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full surface-subtle overflow-hidden">
+              <div id="wfProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <div id="wfInteractiveTool" class="no-print"></div>
+        <div id="wfStepsContainer" class="space-y-4"></div>
+      </section>
+
+      <!-- ================= TAB 3: STEPS ================= -->
+      <section id="tab-steps" class="tab-pane hidden space-y-3">
+        <div class="surface-card rounded-2xl border p-3 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 min-w-[170px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-soft text-xs"></i>
+              <input id="stepSearch" type="text" oninput="renderSteps()" placeholder="Search setup steps or personal notes..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl surface-subtle border focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <button id="btnWizard" onclick="toggleWizard()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles"></i><span>Wizard</span>
+            </button>
+          </div>
+          <div id="scenarioPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="stepsWrap" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================= TAB 4: I/O MAP ================= -->
+      <section id="tab-io" class="tab-pane hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-xl surface-card border text-xs font-bold">
+            <button id="btnIoRear" onclick="setIoView('rear')" class="px-3 py-1.5 rounded-lg">Rear Panel</button>
+            <button id="btnIoFront" onclick="setIoView('front')" class="px-3 py-1.5 rounded-lg">Front Panel</button>
+            <button id="btnIoTop" onclick="setIoView('top')" class="px-3 py-1.5 rounded-lg">Top Surface</button>
+          </div>
+          <div class="flex gap-1.5 text-[10px] font-mono">
+            <span class="px-2 py-1 rounded-lg bg-slate-900 text-slate-200 border border-slate-700">320×140×455 mm</span>
+            <span class="px-2 py-1 rounded-lg bg-slate-900 text-slate-200 border border-slate-700">6.5 kg</span>
+          </div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3 shadow-lg overflow-x-auto">
+          <div id="ioChassisLabel" class="text-[11px] font-mono font-bold text-slate-300 mb-2"></div>
+          <div id="ioSvgWrap"></div>
+        </div>
+        <div id="ioInspectorCard" class="surface-card rounded-2xl border p-4 shadow-sm"></div>
+      </section>
+
+      <!-- ================= TAB 5: LAB (Signal Lab) ================= -->
+      <section id="tab-lab" class="tab-pane hidden space-y-3">
+        <div class="flex flex-wrap gap-1.5 no-print">
+          <button onclick="setLabSub('sends')" data-lab-sub="sends" class="px-3 py-1.5 rounded-xl text-xs font-bold border">Sends on Fader</button>
+          <button onclick="setLabSub('eq')" data-lab-sub="eq" class="px-3 py-1.5 rounded-xl text-xs font-bold border">EQ &amp; Comp</button>
+          <button onclick="setLabSub('patch')" data-lab-sub="patch" class="px-3 py-1.5 rounded-xl text-xs font-bold border">Patch Sheet</button>
+          <button onclick="setLabSub('flow')" data-lab-sub="flow" class="px-3 py-1.5 rounded-xl text-xs font-bold border">Signal Flow</button>
+        </div>
+        <div id="lab-sends" class="space-y-3"></div>
+        <div id="lab-eq" class="hidden space-y-3"></div>
+        <div id="lab-patch" class="hidden space-y-3"></div>
+        <div id="lab-flow" class="hidden space-y-3"></div>
+      </section>
+
+      <!-- ================= TAB 6: NET (Net & FW) ================= -->
+      <section id="tab-net" class="tab-pane hidden space-y-3">
+        <div class="surface-card rounded-2xl border p-4 shadow-sm">
+          <h2 class="text-sm font-bold mb-1"><i class="fa-solid fa-layer-group text-brand-400 mr-1.5"></i>2026 V3.10 Software &amp; Firmware Ecosystem</h2>
+          <p class="text-[11px] text-soft mb-3">Always match your DM3 console firmware and DM3 Editor major versions.</p>
+          <div id="netSwGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+        <div class="surface-card rounded-2xl border p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold"><i class="fa-solid fa-network-wired text-brand-400 mr-1.5"></i>IP Subnet Checker &amp; Calculator</h2>
+            <button onclick="loadRecIps()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-600 text-white">Load Recommended</button>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <label><span class="text-soft text-[11px] font-semibold">DM3 IP</span><input id="ipDm3" value="192.168.0.128" oninput="checkIpSubnet()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono" /></label>
+            <label><span class="text-soft text-[11px] font-semibold">Router IP</span><input id="ipRtr" value="192.168.0.1" oninput="checkIpSubnet()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono" /></label>
+            <label><span class="text-soft text-[11px] font-semibold">Subnet Mask</span><input id="ipMask" value="255.255.255.0" oninput="checkIpSubnet()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono" /></label>
+            <label><span class="text-soft text-[11px] font-semibold">iPad / Laptop IP</span><input id="ipDev" value="192.168.0.10" oninput="checkIpSubnet()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg surface-subtle border font-mono" /></label>
+          </div>
+          <div id="ipSubnetMsg" class="text-xs rounded-xl p-3 border"></div>
+        </div>
+        <div class="surface-card rounded-2xl border p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-bold"><i class="fa-solid fa-server text-brand-400 mr-1.5"></i>Dante Stagebox Compatibility Matrix</h2>
+            <span id="danteRulesBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <div class="overflow-x-auto mb-2.5">
+            <table class="w-full text-xs">
+              <thead class="surface-subtle text-soft font-mono text-[10px]">
+                <tr><th class="text-left px-3 py-1.5">Stagebox</th><th class="text-left px-3 py-1.5">Min FW</th><th class="text-left px-3 py-1.5">Notes</th></tr>
+              </thead>
+              <tbody id="danteMatrixRows" class="divide-y border-token"></tbody>
+            </table>
+          </div>
+          <ul class="text-xs text-muted space-y-1 list-disc pl-4">
+            <li><strong>USB-A Drive (2-Track):</strong> FAT32 (≤32 GB) or exFAT formatted inside DM3 <span class="font-mono">SAVE</span> screen. Always press <strong>STOP</strong> before unplugging.</li>
+            <li><strong>Managed Switch Tip:</strong> Disable Energy Efficient Ethernet (EEE) on switches carrying Dante traffic.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= TAB 7: FIX (Fix It) ================= -->
+      <section id="tab-fix" class="tab-pane hidden space-y-3">
+        <div class="surface-card rounded-2xl border p-3 shadow-sm space-y-2.5">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-soft text-xs"></i>
+            <input id="fixSearch" type="text" oninput="renderFixIt()" placeholder="Search 14 symptoms (e.g., feedback, USB, livestream, Dante, hum)..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl surface-subtle border focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div id="fixCatPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="fixListWrap" class="space-y-2"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== PINNED BOTTOM NAV (7 CONCISE TABS) ==================== -->
+    <nav class="shrink-0 surface-header backdrop-blur-md border-t z-30 no-print" aria-label="Main Navigation">
+      <div class="grid grid-cols-7 gap-0.5 px-1 pt-1.5 pb-1">
+        <button onclick="setTab('live')" data-nav="live" class="relative flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <span id="liveNavDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse absolute top-1 right-2 sm:right-5 ring-2 ring-slate-900"></span>
+          <i class="fa-solid fa-signal text-sm mb-0.5"></i><span>Live</span>
+        </button>
+        <button onclick="setTab('flows')" data-nav="flows" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-diagram-project text-sm mb-0.5"></i><span>Flows</span>
+        </button>
+        <button onclick="setTab('steps')" data-nav="steps" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-list-check text-sm mb-0.5"></i><span>Steps</span>
+        </button>
+        <button onclick="setTab('io')" data-nav="io" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-plug text-sm mb-0.5"></i><span>I/O</span>
+        </button>
+        <button onclick="setTab('lab')" data-nav="lab" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-sliders text-sm mb-0.5"></i><span>Lab</span>
+        </button>
+        <button onclick="setTab('net')" data-nav="net" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-network-wired text-sm mb-0.5"></i><span>Net</span>
+        </button>
+        <button onclick="setTab('fix')" data-nav="fix" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-semibold min-h-[44px] transition-all">
+          <i class="fa-solid fa-wrench text-sm mb-0.5"></i><span>Fix</span>
+        </button>
+      </div>
+      <div class="text-center text-[10px] text-soft pb-1.5 font-medium">
+        © 2026 Orhem Abasolo. All rights reserved.
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: BRIDGE SCRIPT SETUP ==================== -->
+  <div id="bridgeModal" class="modal-overlay fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="surface-card rounded-2xl border shadow-2xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-token flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fa-solid fa-file-code text-sm"></i></div>
+          <div>
+            <h2 class="text-sm font-extrabold">Local HTTP + WebSocket Bridge (<code class="font-mono text-cyan-400">dm3-bridge.js</code>)</h2>
+            <p class="text-[11px] text-soft">Combined inside index.html · 100% synced to the Live tab JSON protocol</p>
+          </div>
+        </div>
+        <button onclick="closeModal('bridgeModal')" class="w-8 h-8 rounded-lg surface-subtle border flex items-center justify-center hover:text-rose-400" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto studio-scroll space-y-3 text-xs">
+        <div class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3 text-cyan-200">
+          <i class="fa-solid fa-circle-info mr-1.5"></i>The server code is embedded here for 1-click Copy/Download and 100% protocol sync, and runs via Node.js on your laptop (browsers cannot open raw TCP/UDP or HTTP server sockets inside HTML).
+        </div>
+        <div id="bridgeHttpsWarn" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-amber-300">
+          <i class="fa-solid fa-triangle-exclamation mr-1.5"></i><strong>HTTPS Detected:</strong> Run <code class="font-mono">node dm3-bridge.js</code> in the same folder as <code class="font-mono">index.html</code> and open <strong><code class="font-mono">http://&lt;laptop-ip&gt;:8080/</code></strong> on phones &amp; tablets.
+        </div>
+        <ol class="list-decimal pl-5 space-y-1 text-muted">
+          <li>Save <strong><code class="font-mono">dm3-bridge.js</code></strong> in the same folder as this <code class="font-mono">index.html</code> file.</li>
+          <li>Install the WebSocket dependency: <code class="font-mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300">npm init -y &amp;&amp; npm install ws</code></li>
+          <li>Start the bridge: <code class="font-mono px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300">node dm3-bridge.js</code></li>
+          <li>Open the printed <code class="font-mono px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300">http://&lt;laptop-ip&gt;:8080/</code> on your phone/tablet (same Wi-Fi).</li>
+        </ol>
+        <p class="text-[11px] text-soft"><i class="fa-solid fa-shield-halved mr-1 text-amber-400"></i><strong>Venue Tips:</strong> Allow Node.js through Windows/macOS firewall for TCP port <code class="font-mono">8080</code>, and disable <strong>AP / Client Isolation</strong> on your gig Wi-Fi router.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copyBridgeScript()" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold flex items-center gap-1.5"><i class="fa-regular fa-copy"></i>Copy dm3-bridge.js</button>
+          <button onclick="downloadBridgeScript()" class="px-3 py-1.5 rounded-xl surface-subtle border hover:border-brand-500 font-bold flex items-center gap-1.5"><i class="fa-solid fa-download"></i>Download dm3-bridge.js</button>
+          <button onclick="copySetupCmd()" class="px-3 py-1.5 rounded-xl surface-subtle border hover:border-emerald-500 text-emerald-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-terminal"></i>Copy Setup Command</button>
+        </div>
+        <!-- Protocol Contract Sync Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px] font-mono">
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 space-y-1">
+            <div class="text-amber-300 font-bold uppercase tracking-wider">Client → Bridge</div>
+            <div class="text-slate-300">{ type: "connect", ip, protocol, port }</div>
+            <div class="text-slate-300">{ type: "disconnect" }</div>
+            <div class="text-slate-300">{ type: "raw", data } <span class="text-slate-500">(or address, args)</span></div>
+            <div class="text-slate-300">{ type: "ping" }</div>
+          </div>
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5 space-y-1">
+            <div class="text-emerald-300 font-bold uppercase tracking-wider">Bridge → Client</div>
+            <div class="text-slate-300">{ type: "status", connected, protocol, ip, port, message, ts }</div>
+            <div class="text-slate-300">{ type: "tx", protocol, data, ts }</div>
+            <div class="text-slate-300">{ type: "rx", protocol, data, address?, args?, ts }</div>
+            <div class="text-slate-300">{ type: "error", message, ts } · { type: "pong", ts }</div>
+          </div>
+        </div>
+        <pre id="bridgeCodePreview" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-[10px] font-mono text-slate-300 overflow-x-auto max-h-64"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION DIALOG (Scene / Mute All) ==================== -->
+  <div id="confirmActionModal" class="modal-overlay fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="surface-card rounded-2xl border shadow-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <h3 id="confirmActionTitle" class="text-sm font-extrabold">Confirm Action</h3>
+          <p id="confirmActionDesc" class="text-xs text-soft mt-0.5">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('confirmActionModal')" class="px-3.5 py-2 rounded-xl text-xs font-bold surface-subtle border">Cancel</button>
+        <button id="btnConfirmActionYes" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SOUNDCHECK TOOLKIT ==================== -->
+  <div id="toolkitModal" class="modal-overlay fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="surface-card rounded-2xl border shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto studio-scroll p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-token pb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center"><i class="fa-solid fa-wave-square text-sm"></i></div>
+          <div><h2 class="text-sm font-extrabold">Soundcheck Toolkit</h2><p class="text-[11px] text-soft">Web Audio Test Tone · Tap Tempo · Loudness</p></div>
+        </div>
+        <button onclick="closeModal('toolkitModal')" class="w-8 h-8 rounded-lg surface-subtle border flex items-center justify-center hover:text-rose-400" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="surface-subtle rounded-xl border p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Test Tone / Pink Noise Generator</span>
+          <span id="toneBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">STOPPED</span>
+        </div>
+        <div class="text-[11px] text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>PA Safety: Keep mixer faders low before pressing Play!</div>
+        <div class="grid grid-cols-5 gap-1 text-[10px] font-bold">
+          <button onclick="setToneType('100')" data-tbtn="100" class="py-1.5 rounded-lg border">100Hz</button>
+          <button onclick="setToneType('440')" data-tbtn="440" class="py-1.5 rounded-lg border">440Hz</button>
+          <button onclick="setToneType('1000')" data-tbtn="1000" class="py-1.5 rounded-lg border">1kHz</button>
+          <button onclick="setToneType('10000')" data-tbtn="10000" class="py-1.5 rounded-lg border">10kHz</button>
+          <button onclick="setToneType('pink')" data-tbtn="pink" class="py-1.5 rounded-lg border">Pink</button>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] font-mono">
+          <span>Gain</span>
+          <input id="toneGainSlider" type="range" min="0" max="0.5" step="0.01" value="0.025" oninput="updateToneGain(this.value)" class="flex-1 accent-brand-600" />
+          <span id="toneGainPct">5%</span>
+        </label>
+        <button id="btnToneToggle" onclick="toggleTone()" class="w-full py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white"><i class="fa-solid fa-play mr-1.5"></i>Play Tone</button>
+      </div>
+      <div class="surface-subtle rounded-xl border p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Tap Tempo &amp; FX Delay Calculator</span>
+          <span class="text-sm font-mono font-extrabold text-brand-400"><span id="bpmOut">120</span> BPM</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="tapTempo()" class="px-4 py-2.5 rounded-xl bg-brand-600 text-white font-extrabold text-xs shrink-0 active:scale-95">TAP</button>
+          <input id="bpmRange" type="range" min="50" max="200" value="120" oninput="setBpm(this.value)" class="flex-1 accent-brand-600" />
+          <button onclick="previewDelayPulse()" class="px-3 py-2.5 rounded-xl surface-card border text-[11px] font-bold hover:border-brand-500 shrink-0"><i class="fa-solid fa-headphones mr-1"></i>Hear 1/8D</button>
+        </div>
+        <div id="delayGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-[10px]"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+        <div class="surface-subtle rounded-lg border p-2"><span class="text-soft block text-[10px]">YouTube / Twitch / FB</span><strong class="font-mono text-emerald-400">-14 LUFS</strong></div>
+        <div class="surface-subtle rounded-lg border p-2"><span class="text-soft block text-[10px]">Apple / Podcasts</span><strong class="font-mono text-emerald-400">-16 LUFS</strong></div>
+        <div class="surface-subtle rounded-lg border p-2"><span class="text-soft block text-[10px]">Broadcast TV</span><strong class="font-mono text-amber-400">-23 / -24 LUFS</strong></div>
+        <div class="surface-subtle rounded-lg border p-2"><span class="text-soft block text-[10px]">DM3 Peak Safety</span><strong class="font-mono text-cyan-400">-6 to -3 dBFS</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS, BACKUP & RESET ==================== -->
+  <div id="settingsModal" class="modal-overlay fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="surface-card rounded-2xl border shadow-2xl max-w-md w-full p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-token pb-2.5">
+        <h2 class="text-sm font-extrabold"><i class="fa-solid fa-gear text-brand-400 mr-1.5"></i>Theme, Backup &amp; Reset</h2>
+        <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-lg surface-subtle border flex items-center justify-center hover:text-rose-400" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-muted">Appearance</div>
+        <div class="flex items-center justify-between surface-subtle border rounded-xl p-2.5">
+          <div class="flex gap-2">
+            <button onclick="setTheme('indigo')" data-tdot="indigo" class="w-6 h-6 rounded-full bg-indigo-500" aria-label="Indigo"></button>
+            <button onclick="setTheme('amber')" data-tdot="amber" class="w-6 h-6 rounded-full bg-amber-500" aria-label="Amber"></button>
+            <button onclick="setTheme('emerald')" data-tdot="emerald" class="w-6 h-6 rounded-full bg-emerald-500" aria-label="Emerald"></button>
+            <button onclick="setTheme('rose')" data-tdot="rose" class="w-6 h-6 rounded-full bg-rose-500" aria-label="Rose"></button>
+          </div>
+          <button id="btnModeSwitch" onclick="toggleMode()" class="px-3 py-1.5 rounded-lg text-xs font-bold surface-card border flex items-center gap-1.5"></button>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-muted">Backup (Includes Notes, Patch, Scenes &amp; Photos)</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="py-2 rounded-xl text-xs font-bold bg-brand-600 text-white"><i class="fa-solid fa-download mr-1.5"></i>Export JSON</button>
+          <button onclick="document.getElementById('backupFileIn').click()" class="py-2 rounded-xl text-xs font-bold surface-subtle border"><i class="fa-solid fa-upload mr-1.5"></i>Import JSON</button>
+          <input id="backupFileIn" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </div>
+      </div>
+      <div id="resetConfirmArea" class="pt-2 border-t border-token space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="askReset('checklist')" class="py-2 rounded-xl text-xs font-semibold surface-subtle border hover:border-rose-400">Reset Checklist</button>
+          <button onclick="askReset('all')" class="py-2 rounded-xl text-xs font-bold bg-rose-600/20 border border-rose-500/40 text-rose-400 hover:bg-rose-600 hover:text-white">Factory Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DIAGRAM / PHOTO LIGHTBOX ==================== -->
+  <div id="zoomModal" class="modal-overlay fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex-col p-3">
+    <div class="flex items-center justify-between gap-2 pb-2 shrink-0">
+      <div id="zoomTitle" class="text-xs sm:text-sm font-bold text-white truncate"></div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="zoomDelta(-0.25)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold">-</button>
+        <button onclick="zoomReset()" class="px-2.5 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white text-[11px] font-mono">Fit</button>
+        <button onclick="zoomDelta(0.25)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold">+</button>
+        <button onclick="closeModal('zoomModal')" class="w-8 h-8 rounded-lg bg-rose-600 text-white text-xs" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center bg-slate-900/60 rounded-2xl border border-slate-800 p-2">
+      <div id="zoomContent" class="transition-transform duration-150 origin-center w-full max-w-4xl"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-1.5 pointer-events-none no-print"></div>
+
+  <!-- ==================== EMBEDDED UNABRIDGED dm3-bridge.js ==================== -->
+  <script type="text/plain" id="dm3-bridge-source">
+/**
+ * Yamaha DM3 Local HTTP + WebSocket Bridge (dm3-bridge.js)
+ * --------------------------------------------------------
+ * - Serves index.html (and local static assets) over HTTP on port 8080
+ *   so phones & tablets on the same Wi-Fi avoid HTTPS mixed-content blocks.
+ * - Bridges WebSocket (ws://<host>:8080) to DM3:
+ *     * SCP over TCP 49280 (line-delimited text + live updates)
+ *     * OSC over UDP 49900 (minimal built-in OSC encoder/decoder)
+ *
+ * Setup:
+ *   1. Put index.html and dm3-bridge.js in the same folder.
+ *   2. npm init -y && npm install ws
+ *   3. node dm3-bridge.js
+ *
+ * Optional env overrides:
+ *   PORT=8080 HOST=0.0.0.0 WEB_ROOT=./ node dm3-bridge.js
+ */
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const net = require('net');
+const dgram = require('dgram');
+const os = require('os');
+const { WebSocketServer, WebSocket } = require('ws');
+
+const PORT = Number(process.env.PORT) || 8080;
+const HOST = process.env.HOST || '0.0.0.0';
+const WEB_ROOT = path.resolve(process.env.WEB_ROOT || __dirname);
+
+const DEFAULT_SCP_PORT = 49280;
+const DEFAULT_OSC_PORT = 49900;
+
+const BLOCKED_BASENAMES = new Set([
+  'dm3-bridge.js',
+  'package.json',
+  'package-lock.json',
+]);
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const dm3 = {
+  protocol: null,
+  ip: null,
+  port: null,
+  connected: false,
+  tcp: null,
+  tcpBuf: '',
+  udp: null,
+};
+
+function getLanIps() {
+  const ips = [];
+  const nets = os.networkInterfaces();
+  for (const iface of Object.values(nets)) {
+    for (const info of iface || []) {
+      if (info.family === 'IPv4' && !info.internal) {
+        ips.push(info.address);
+      }
+    }
+  }
+  return ips;
+}
+
+function isValidHost(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  return net.isIP(trimmed) !== 0 || /^[a-zA-Z0-9.-]+$/.test(trimmed);
+}
+
+// ---------------------------------------------------------------------------
+// Minimal OSC Encoder / Decoder (zero extra dependencies)
+// ---------------------------------------------------------------------------
+
+function oscPadString(str) {
+  const raw = Buffer.from(String(str), 'utf8');
+  const len = raw.length + 1;
+  const padded = len + ((4 - (len % 4)) % 4);
+  const out = Buffer.alloc(padded);
+  raw.copy(out);
+  return out;
+}
+
+function normalizeOscArg(arg) {
+  if (arg && typeof arg === 'object' && 'type' in arg && 'value' in arg) {
+    return arg;
+  }
+  if (typeof arg === 'number') {
+    return Number.isInteger(arg)
+      ? { type: 'i', value: arg }
+      : { type: 'f', value: arg };
+  }
+  if (typeof arg === 'boolean') {
+    return { type: 'i', value: arg ? 1 : 0 };
+  }
+  return { type: 's', value: String(arg) };
+}
+
+function encodeOscMessage(address, rawArgs = []) {
+  if (typeof address !== 'string' || !address.startsWith('/')) {
+    throw new Error('OSC address must start with "/".');
+  }
+  let tags = ',';
+  const argBuffers = [];
+
+  for (const raw of rawArgs) {
+    const arg = normalizeOscArg(raw);
+    if (arg.type === 'i') {
+      const val = Number(arg.value);
+      if (!Number.isInteger(val) || val < -2147483648 || val > 2147483647) {
+        throw new Error(`OSC int32 out of range: ${arg.value}`);
+      }
+      const b = Buffer.alloc(4);
+      b.writeInt32BE(val, 0);
+      tags += 'i';
+      argBuffers.push(b);
+    } else if (arg.type === 'f') {
+      const b = Buffer.alloc(4);
+      b.writeFloatBE(Number(arg.value), 0);
+      tags += 'f';
+      argBuffers.push(b);
+    } else {
+      tags += 's';
+      argBuffers.push(oscPadString(arg.value));
+    }
+  }
+
+  return Buffer.concat([oscPadString(address), oscPadString(tags), ...argBuffers]);
+}
+
+function parseOscCommandLine(line) {
+  const tokens = [];
+  const re = /"([^"\\]*(?:\\.[^"\\]*)*)"|(\S+)/g;
+  let match;
+  while ((match = re.exec(line)) !== null) {
+    if (match[1] !== undefined) {
+      tokens.push({
+        type: 's',
+        value: match[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\'),
+      });
+    } else {
+      const tok = match[2];
+      if (/^-?\d+$/.test(tok)) {
+        tokens.push({ type: 'i', value: Number.parseInt(tok, 10) });
+      } else if (/^-?\d*\.\d+$/.test(tok)) {
+        tokens.push({ type: 'f', value: Number.parseFloat(tok) });
+      } else {
+        tokens.push({ type: 's', value: tok });
+      }
+    }
+  }
+  if (tokens.length === 0) throw new Error('Empty OSC command.');
+  const address = String(tokens[0].value);
+  if (!address.startsWith('/')) {
+    throw new Error('OSC address must start with "/".');
+  }
+  return { address, args: tokens.slice(1) };
+}
+
+function readOscString(buf, offset) {
+  const nullIdx = buf.indexOf(0, offset);
+  if (nullIdx === -1) return null;
+  const value = buf.toString('utf8', offset, nullIdx);
+  const consumed = nullIdx - offset + 1;
+  const next = offset + consumed + ((4 - (consumed % 4)) % 4);
+  return { value, next };
+}
+
+function decodeOscMessage(buf) {
+  const addrPart = readOscString(buf, 0);
+  if (!addrPart) return null;
+  let offset = addrPart.next;
+  const args = [];
+
+  if (offset < buf.length) {
+    const tagPart = readOscString(buf, offset);
+    if (tagPart && tagPart.value.startsWith(',')) {
+      offset = tagPart.next;
+      for (let i = 1; i < tagPart.value.length; i++) {
+        const t = tagPart.value[i];
+        if (t === 'i') {
+          if (offset + 4 > buf.length) break;
+          args.push(buf.readInt32BE(offset));
+          offset += 4;
+        } else if (t === 'f') {
+          if (offset + 4 > buf.length) break;
+          args.push(Number(buf.readFloatBE(offset).toFixed(4)));
+          offset += 4;
+        } else if (t === 's') {
+          const s = readOscString(buf, offset);
+          if (!s) break;
+          args.push(s.value);
+          offset = s.next;
+        } else {
+          break;
+        }
+      }
+    }
+  }
+
+  return { address: addrPart.value, args };
+}
+
+// ---------------------------------------------------------------------------
+// HTTP Static Server
+// ---------------------------------------------------------------------------
+
+function sendMissingIndexPage(res, isHead) {
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DM3 Bridge Running</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:10vh auto;padding:0 1.25rem;line-height:1.5;color:#111}code{background:#eee;padding:2px 6px;border-radius:4px}</style></head>
+<body>
+  <h1>DM3 Bridge is running</h1>
+  <p>No <code>index.html</code> was found in:<br><code>${WEB_ROOT}</code></p>
+  <p>Copy your <strong>Yamaha DM3 Setup Studio</strong> <code>index.html</code> into that folder and reload this page.</p>
+</body></html>`;
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+  res.end(isHead ? undefined : html);
+}
+
+const httpServer = http.createServer((req, res) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Method Not Allowed');
+  }
+  const isHead = req.method === 'HEAD';
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Bad Request');
+  }
+
+  if (parsedUrl.pathname === '/health') {
+    const body = JSON.stringify({
+      ok: true,
+      connected: dm3.connected,
+      protocol: dm3.protocol,
+      dm3Ip: dm3.ip,
+      dm3Port: dm3.port,
+      clients: wss ? wss.clients.size : 0,
+    });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(isHead ? undefined : body);
+  }
+
+  let decodedPath;
+  try { decodedPath = decodeURIComponent(parsedUrl.pathname); }
+  catch { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bad Request'); }
+
+  if (decodedPath.includes('\0')) { res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bad Request'); }
+  if (decodedPath === '/' || decodedPath === '') decodedPath = '/index.html';
+
+  const segments = decodedPath.split('/').filter(Boolean);
+  if (segments.some((s) => s.startsWith('.') || s === 'node_modules') || BLOCKED_BASENAMES.has(path.basename(decodedPath).toLowerCase())) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Forbidden');
+  }
+
+  const target = path.resolve(WEB_ROOT, '.' + decodedPath);
+  if (target !== WEB_ROOT && !target.startsWith(WEB_ROOT + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Forbidden');
+  }
+
+  const filePath = target === WEB_ROOT ? path.join(WEB_ROOT, 'index.html') : target;
+
+  fs.stat(filePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      if (decodedPath === '/index.html') return sendMissingIndexPage(res, isHead);
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end(isHead ? undefined : 'Not Found');
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Content-Length': stats.size,
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=300',
+    });
+    if (isHead) return res.end();
+
+    const stream = fs.createReadStream(filePath);
+    stream.on('error', () => {
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Internal Server Error');
+    });
+    stream.pipe(res);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// WebSocket Server (attached to the same HTTP server / port 8080)
+// ---------------------------------------------------------------------------
+
+const wss = new WebSocketServer({ server: httpServer });
+
+function broadcast(payload) {
+  const raw = JSON.stringify(payload);
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) client.send(raw);
+  }
+}
+
+function getStatusSnapshot(message) {
+  return { type: 'status', connected: dm3.connected, protocol: dm3.protocol, ip: dm3.ip, port: dm3.port, message, ts: Date.now() };
+}
+
+function closeDm3(reason, silent = false) {
+  if (dm3.tcp) { const s = dm3.tcp; dm3.tcp = null; s.removeAllListeners(); try { s.destroy(); } catch {} }
+  if (dm3.udp) { const s = dm3.udp; dm3.udp = null; s.removeAllListeners(); try { s.close(); } catch {} }
+  dm3.tcpBuf = ''; dm3.connected = false; dm3.protocol = null; dm3.ip = null; dm3.port = null;
+  if (!silent) broadcast(getStatusSnapshot(reason || 'Disconnected'));
+}
+
+function connectDm3(ip, protocol = 'scp', port) {
+  const proto = String(protocol).toLowerCase() === 'osc' ? 'osc' : 'scp';
+  if (!isValidHost(ip)) return broadcast({ type: 'error', message: `Invalid DM3 IP/host: ${ip}`, ts: Date.now() });
+
+  closeDm3(null, true);
+  dm3.protocol = proto;
+  dm3.ip = ip.trim();
+
+  if (proto === 'scp') {
+    const tcpPort = Number(port) || DEFAULT_SCP_PORT;
+    dm3.port = tcpPort;
+    const sock = new net.Socket();
+    dm3.tcp = sock;
+    broadcast(getStatusSnapshot(`Connecting SCP to ${dm3.ip}:${tcpPort}...`));
+
+    sock.setTimeout(5000, () => {
+      if (dm3.tcp === sock && !dm3.connected) {
+        broadcast({ type: 'error', message: `SCP connection timed out (${dm3.ip}:${tcpPort}). Check NETWORK port and subnet.`, ts: Date.now() });
+        closeDm3('SCP timeout');
+      }
+    });
+    sock.on('connect', () => {
+      if (dm3.tcp !== sock) return;
+      sock.setTimeout(0);
+      dm3.connected = true;
+      broadcast(getStatusSnapshot(`Connected SCP (${dm3.ip}:${tcpPort})`));
+    });
+    sock.on('data', (chunk) => {
+      if (dm3.tcp !== sock) return;
+      dm3.tcpBuf += chunk.toString('utf8');
+      const lines = dm3.tcpBuf.split(/\r?\n/);
+      dm3.tcpBuf = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        broadcast({ type: 'rx', protocol: 'scp', data: line, ts: Date.now() });
+      }
+    });
+    sock.on('error', (err) => { if (dm3.tcp === sock) broadcast({ type: 'error', message: `SCP error: ${err.message}`, ts: Date.now() }); });
+    sock.on('close', () => { if (dm3.tcp === sock) closeDm3('SCP connection closed'); });
+    sock.connect(tcpPort, dm3.ip);
+  } else {
+    const udpPort = Number(port) || DEFAULT_OSC_PORT;
+    dm3.port = udpPort;
+    const udpSock = dgram.createSocket('udp4');
+    dm3.udp = udpSock;
+    udpSock.on('listening', () => {
+      if (dm3.udp !== udpSock) return;
+      dm3.connected = true;
+      broadcast(getStatusSnapshot(`OSC UDP ready → ${dm3.ip}:${udpPort} (UDP is connectionless)`));
+    });
+    udpSock.on('message', (msg) => {
+      if (dm3.udp !== udpSock) return;
+      const decoded = decodeOscMessage(msg);
+      broadcast({ type: 'rx', protocol: 'osc', data: decoded ? `${decoded.address} ${decoded.args.join(' ')}`.trim() : '', address: decoded ? decoded.address : null, args: decoded ? decoded.args : [], rawHex: msg.toString('hex'), ts: Date.now() });
+    });
+    udpSock.on('error', (err) => { if (dm3.udp === udpSock) { broadcast({ type: 'error', message: `OSC error: ${err.message}`, ts: Date.now() }); closeDm3('OSC socket error'); } });
+    udpSock.bind(0, '0.0.0.0');
+  }
+}
+
+function sendToDm3(msg, replyWs) {
+  if (!dm3.connected) return replyWs.send(JSON.stringify({ type: 'error', message: 'Not connected to DM3. Send a connect message first.', ts: Date.now() }));
+  try {
+    if (dm3.protocol === 'scp' && dm3.tcp && !dm3.tcp.destroyed) {
+      const raw = String(msg.data ?? msg.command ?? msg.cmd ?? '').replace(/\r?\n$/, '');
+      if (!raw) throw new Error('Empty SCP command.');
+      dm3.tcp.write(raw + '\n');
+      broadcast({ type: 'tx', protocol: 'scp', data: raw, ts: Date.now() });
+    } else if (dm3.protocol === 'osc' && dm3.udp) {
+      let address, args;
+      if (msg.address) { address = msg.address; args = Array.isArray(msg.args) ? msg.args : []; }
+      else { const parsed = parseOscCommandLine(String(msg.data ?? msg.command ?? msg.cmd ?? '').trim()); address = parsed.address; args = parsed.args; }
+      const packet = encodeOscMessage(address, args);
+      dm3.udp.send(packet, dm3.port, dm3.ip, (err) => {
+        if (err) broadcast({ type: 'error', message: `OSC send error: ${err.message}`, ts: Date.now() });
+        else broadcast({ type: 'tx', protocol: 'osc', data: { address, args }, ts: Date.now() });
+      });
+    }
+  } catch (err) {
+    replyWs.send(JSON.stringify({ type: 'error', message: err.message, ts: Date.now() }));
+  }
+}
+
+const heartbeat = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) { ws.terminate(); continue; }
+    ws.isAlive = false; ws.ping();
+  }
+}, 30000);
+
+wss.on('connection', (ws, req) => {
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
+  console.log(`[WS] Client connected from ${req.socket.remoteAddress}`);
+  ws.send(JSON.stringify(getStatusSnapshot()));
+
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString('utf8')); }
+    catch { return ws.send(JSON.stringify({ type: 'error', message: 'Expected JSON payload.', ts: Date.now() })); }
+
+    switch (msg.type) {
+      case 'connect': connectDm3(msg.ip, msg.protocol, msg.port); break;
+      case 'disconnect': closeDm3('Disconnected by client'); break;
+      case 'raw': case 'send': case 'command': sendToDm3(msg, ws); break;
+      case 'ping': ws.send(JSON.stringify({ type: 'pong', ts: Date.now() })); break;
+      default: ws.send(JSON.stringify({ type: 'error', message: `Unknown message type: ${msg.type}`, ts: Date.now() }));
+    }
+  });
+  ws.on('close', () => console.log('[WS] Client disconnected'));
+});
+
+wss.on('close', () => clearInterval(heartbeat));
+
+httpServer.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') console.error(`[ERROR] Port ${PORT} is already in use. Try: PORT=8090 node dm3-bridge.js`);
+  else console.error('[ERROR] Server failed:', err.message);
+  process.exit(1);
+});
+
+httpServer.listen(PORT, HOST, () => {
+  const lanIps = getLanIps();
+  console.log('\nYamaha DM3 Local HTTP + WebSocket Bridge running');
+  console.log(`Serving files from : ${WEB_ROOT}`);
+  console.log(`This laptop        : http://localhost:${PORT}/`);
+  if (lanIps.length > 0) {
+    console.log('\nOpen on phones / tablets (same Wi-Fi):');
+    for (const ip of lanIps) {
+      console.log(`  App UI  → http://${ip}:${PORT}/`);
+      console.log(`  WS URL  → ws://${ip}:${PORT}`);
+    }
+  } else {
+    console.log('\nNo LAN IPv4 detected — connect to your Wi-Fi / router first.');
+  }
+  console.log(`\nHealth check       : http://localhost:${PORT}/health\n`);
+});
+
+function shutdown() {
+  console.log('\nShutting down DM3 bridge...');
+  closeDm3('Bridge stopped', true);
+  wss.close();
+  httpServer.close(() => process.exit(0));
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+  </script>
+
+  <script>
+    // ==================== CORE UTILITIES ====================
+    const STORAGE_KEY = 'dm3_studio_v5_state';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white border border-slate-600';
+      el.className = `${cls} px-3.5 py-2 rounded-xl text-xs font-semibold shadow-xl flex items-center gap-2 transition-opacity`;
+      el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-check-circle':type==='error'?'fa-triangle-exclamation':'fa-circle-info'}"></i><span>${esc(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2400);
+    }
+
+    function copyText(text, msg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg, 'success'); } catch (e) { showToast('Copy failed', 'error'); }
+      ta.remove();
+    }
+
+    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeModal(id) { const m = document.getElementById(id); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); if (id === 'toolkitModal') stopTone(); }
+
+    // ==================== STATE & DEFAULTS ====================
+    const PATCH_TEMPLATES = {
+      worship: [['Lead Vox','Dynamic',0,1,'Vox'],['BGV 1','Dynamic',0,1,'Vox'],['BGV 2','Dynamic',0,1,'Vox'],['Pastor','Wireless',0,1,'Speech'],['Pulpit','Condenser',1,1,'Speech'],['Acoustic','Active DI',1,1,'Gtrs'],['Elec Gtr','Modeler',0,1,'Gtrs'],['Bass','Active DI',1,0,'Band'],['Kick','Dynamic',0,0,'Drums'],['Snare','Dynamic',0,1,'Drums'],['OH L','Condenser',1,1,'Drums'],['OH R','Condenser',1,1,'Drums'],['Keys L','Line TRS',0,1,'Keys'],['Keys R','Line TRS',0,1,'Keys'],['Tracks L','USB/Line',0,0,'Media'],['Tracks R','USB/Line',0,0,'Media']],
+      band: [['Kick','Dynamic',0,0,'Drums'],['Snare','Dynamic',0,1,'Drums'],['Hat','Condenser',1,1,'Drums'],['Tom 1','Dynamic',0,0,'Drums'],['Floor Tom','Dynamic',0,0,'Drums'],['OH L','Condenser',1,1,'Drums'],['OH R','Condenser',1,1,'Drums'],['Bass DI','Active DI',1,0,'Band'],['Elec Gtr','Dynamic',0,1,'Gtrs'],['Acoustic','Active DI',1,1,'Gtrs'],['Lead Vox','Dynamic',0,1,'Vox'],['BGV 1','Dynamic',0,1,'Vox'],['Keys L','Line TRS',0,1,'Keys'],['Keys R','Line TRS',0,1,'Keys'],['BGM L','USB/Line',0,0,'Media'],['BGM R','USB/Line',0,0,'Media']],
+      duo: [['Vox 1','Dynamic',0,1,'Vox'],['Vox 2','Dynamic',0,1,'Vox'],['Acoustic 1','Active DI',1,1,'Gtrs'],['Acoustic 2','Active DI',1,1,'Gtrs'],['Ukulele','Active DI',1,1,'Gtrs'],['Cajon','Dynamic',0,0,'Drums'],['Spare','Line TRS',0,0,'None'],['Spare','Line TRS',0,0,'None'],['Spare','Line TRS',0,0,'None'],['Spare','Line TRS',0,0,'None'],['Spare','Line TRS',0,0,'None'],['Spare','Line TRS',0,0,'None'],['Keys L','Line TRS',0,1,'Keys'],['Keys R','Line TRS',0,1,'Keys'],['BGM L','USB/Line',0,0,'Media'],['BGM R','USB/Line',0,0,'Media']],
+      corp: [['Podium','Condenser',1,1,'Speech'],['MC HH','Wireless',0,1,'Speech'],['Panel 1','Wireless',0,1,'Speech'],['Panel 2','Wireless',0,1,'Speech'],['Panel 3','Wireless',0,1,'Speech'],['Panel 4','Wireless',0,1,'Speech'],['Q&A 1','Wireless',0,1,'Speech'],['Q&A 2','Wireless',0,1,'Speech'],['Spare HH','Wireless',0,1,'Speech'],['Spare Lapel','Wireless',0,1,'Speech'],['Zoom In','Line TRS',0,1,'Media'],['Spare','Line TRS',0,0,'None'],['Laptop L','Active DI',1,0,'Media'],['Laptop R','Active DI',1,0,'Media'],['BGM L','USB/Line',0,0,'Media'],['BGM R','USB/Line',0,0,'Media']]
+    };
+    const mkPatch = (k) => ({
+      inputs: (PATCH_TEMPLATES[k] || PATCH_TEMPLATES.worship).map((r, i) => ({ ch: i + 1, label: r[0], type: r[1], p48: !!r[2], hpf: !!r[3], dca: r[4] })),
+      outputs: ['MIX 1 (Wedge 1)','MIX 2 (IEM 1)','MIX 3 (Wedge 2)','MIX 4 (IEM 2)','MIX 5 (Stream L)','MIX 6 (Stream R)','STEREO L (FOH)','STEREO R (FOH)'].map((d, i) => ({ out: i + 1, dest: d }))
+    });
+
+    const DEFAULT_QUICK_SCENES = [
+      { num: 1, label: '01 Soundcheck' }, { num: 2, label: '02 Worship' },
+      { num: 3, label: '03 Full Band' },  { num: 4, label: '04 Speaking' },
+      { num: 5, label: '05 Livestream' },{ num: 6, label: '06 Acoustic' },
+      { num: 7, label: '07 Offering' },  { num: 8, label: '08 Exit' }
+    ];
+
+    function defaultLiveMixer() {
+      const chNames = ['Lead Vox','BGV 1','BGV 2','Pastor','Acoustic','Elec Gtr','Bass','Keys L','Keys R','Kick','Snare','Tom','OH L','OH R','Tracks L','Tracks R'];
+      const chLevels = [-200, -500, -600, -400, -450, -700, -350, -550, -550, -150, -300, -800, -900, -900, -1200, -1200];
+      const ch = chNames.map((name, i) => ({
+        index: i, name, level: chLevels[i], on: i < 14,
+        sends: { mix1: -600, mix2: -800, mix3: -1000, mix4: -1000, mix5: -400, mix6: -400, fx1: i < 3 ? -700 : -13800, fx2: i === 0 ? -1200 : -13800 }
+      }));
+      const mix = ['MIX 1','MIX 2','MIX 3','MIX 4','MIX 5','MIX 6'].map((name, i) => ({ index: i, name, level: 0, on: true }));
+      const fx = [{ index: 0, name: 'FX 1 REV', level: -600, on: true }, { index: 1, name: 'FX 2 DLY', level: -1000, on: true }];
+      const mtx = [{ index: 0, name: 'MTX 1', level: 0, on: true }, { index: 1, name: 'MTX 2', level: 0, on: true }];
+      const st = { name: 'STEREO L/R', level: 0, on: true };
+      return { ch, mix, fx, mtx, st };
+    }
+
+    let state = {
+      model: 'DM3',
+      theme: 'indigo',
+      mode: 'dark',
+      tab: 'live',
+      flowAnim: true,
+      scenario: 'all',
+      wizardMode: false,
+      wizardIdx: 0,
+      wfCat: 'rec', wfRecMode: 'usba', wfStreamMode: 'obs', wfMicPreset: 'worship', wfInst: 'acoustic',
+      ioView: 'rear', selectedIo: 'in1_12',
+      labSub: 'sends', simBus: 'main', eqSrc: 'mvox', flowNode: 'ha',
+      fixCat: 'All',
+      openPhases: { p1: true, p2: true, p3: false, p4: false, p5: false, p6: false },
+      checked: {}, notes: {}, wfChecked: {}, wfNotes: {}, wfPhotos: {}, wfViewMode: {},
+      patch: mkPatch('worship'),
+      live: {
+        controlMode: 'demo', // 'demo' | 'bridge'
+        wsUrl: 'ws://localhost:8080',
+        host: '192.168.0.128',
+        protocol: 'scp',     // 'scp' | 'osc'
+        port: 49280,
+        bank: 'ch1_8',       // 'ch1_8' | 'ch9_16' | 'mix_fx' | 'mtx_st'
+        sofBus: 'main',      // 'main' | 'mix1'..'mix6' | 'fx1'..'fx2'
+        lockFaders: false,
+        confirmScene: true,
+        sceneBank: 'A',
+        activeScene: 1,
+        quickScenes: DEFAULT_QUICK_SCENES,
+        mixer: defaultLiveMixer()
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        state = {
+          ...state, ...saved,
+          openPhases: { ...state.openPhases, ...(saved.openPhases || {}) },
+          checked: { ...(saved.checked || {}) },
+          notes: { ...(saved.notes || {}) },
+          wfChecked: { ...(saved.wfChecked || {}) },
+          wfNotes: { ...(saved.wfNotes || {}) },
+          wfPhotos: { ...(saved.wfPhotos || {}) },
+          wfViewMode: { ...(saved.wfViewMode || {}) },
+          patch: saved.patch?.inputs ? saved.patch : state.patch,
+          live: { ...state.live, ...(saved.live || {}), mixer: saved.live?.mixer?.ch ? saved.live.mixer : state.live.mixer, quickScenes: saved.live?.quickScenes?.length === 8 ? saved.live.quickScenes : DEFAULT_QUICK_SCENES }
+        };
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch (e) { showToast('Storage full — delete a photo or export backup', 'error'); return false; }
+    }
+
+    // ==================== YAMAHA 0.01 dB TAPERED FADER MATH ====================
+    // Yamaha DM3 Fader integer range: -13800 (-∞ dB) to +1000 (+10.0 dB), 0 = 0.0 dB unity
+    function sliderToYamahaDb(pos) {
+      const p = Math.max(0, Math.min(1000, Number(pos)));
+      if (p <= 0) return -13800;
+      if (p >= 250) {
+        // Tapered upper zone: 250 -> -20.0 dB, 750 -> 0.0 dB, 1000 -> +10.0 dB (fine live control!)
+        return Math.round(-2000 + ((p - 250) / 750) * 3000);
+      }
+      // Lower zone: 0 -> -138.0 dB, 250 -> -20.0 dB
+      return Math.round(-13800 + (p / 250) * 11800);
+    }
+
+    function yamahaDbToSlider(val) {
+      const v = Math.max(-13800, Math.min(1000, Number(val)));
+      if (v <= -13800) return 0;
+      if (v >= -2000) return Math.round(250 + ((v + 2000) / 3000) * 750);
+      return Math.round(((v + 13800) / 11800) * 250);
+    }
+
+    function formatYamahaDb(val) {
+      if (val <= -13800) return '-∞ dB';
+      const db = (val / 100).toFixed(1);
+      return (val > 0 ? '+' : '') + db + ' dB';
+    }
+
+    // ==================== NODE.JS BRIDGE SCRIPT GENERATOR ====================
+    const BRIDGE_SCRIPT_SOURCE = `// dm3-bridge.js — Local WebSocket Bridge for Yamaha DM3 Setup Studio v4
+// Usage:
+//   1. Place this file in the same folder as index.html
+//   2. Run: npm install ws
+//   3. Run: node dm3-bridge.js
+//   4. Open: http://localhost:8080
+//
+// NOTE: Verify SCP/OSC command paths against your DM3 Firmware V3.10
+// and the official Yamaha DM3 OSC Specifications PDF before live shows!
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const net = require('net');
+const dgram = require('dgram');
+const { WebSocketServer } = require('ws');
+
+const HTTP_PORT = Number(process.env.PORT || 8080);
+
+// Serve static files from current directory (defaults to index.html)
+const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const safePath = (req.url || '/').split('?')[0];
+  const filePath = path.join(__dirname, safePath === '/' ? 'index.html' : safePath);
+  fs.readFile(filePath, (err, data) => {
+    if (err) { res.writeHead(404); res.end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+
+// Helper: Encode simple OSC message (string address + single float/int/string arg)
+function encodeOsc(address, args = []) {
+  const pad = (buf) => {
+    const rem = buf.length % 4;
+    return rem ? Buffer.concat([buf, Buffer.alloc(4 - rem)]) : buf;
+  };
+  const strBuf = (s) => pad(Buffer.from(String(s) + '\\0', 'utf8'));
+  let tags = ',';
+  const argBufs = [];
+  for (const a of args) {
+    if (typeof a === 'number' && Number.isInteger(a)) { tags += 'i'; const b = Buffer.alloc(4); b.writeInt32BE(a, 0); argBufs.push(b); }
+    else if (typeof a === 'number') { tags += 'f'; const b = Buffer.alloc(4); b.writeFloatBE(a, 0); argBufs.push(b); }
+    else { tags += 's'; argBufs.push(strBuf(a)); }
+  }
+  return Buffer.concat([strBuf(address), strBuf(tags), ...argBufs]);
+}
+
+const wss = new WebSocketServer({ server });
+
+wss.on('connection', (ws) => {
+  let tcp = null;
+  let udp = null;
+  let target = { host: '', port: 49280, protocol: 'scp' };
+
+  const sendJson = (obj) => { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+  const cleanup = () => {
+    if (tcp) { tcp.destroy(); tcp = null; }
+    if (udp) { udp.close(); udp = null; }
+  };
+
+  const sendRaw = (line) => {
+    if (target.protocol === 'scp' && tcp && !tcp.destroyed) {
+      tcp.write(line.trim() + '\\n');
+      sendJson({ type: 'tx', raw: line.trim() });
+    } else if (target.protocol === 'osc' && udp) {
+      const parts = line.trim().split(/\\s+/);
+      const addr = parts[0];
+      const args = parts.slice(1).map((x) => (x !== '' && !isNaN(Number(x)) ? Number(x) : x));
+      const pkt = encodeOsc(addr, args);
+      udp.send(pkt, target.port, target.host);
+      sendJson({ type: 'tx', raw: line.trim() });
+    }
+  };
+
+  ws.on('message', (data) => {
+    let msg;
+    try { msg = JSON.parse(data.toString()); } catch { return; }
+
+    if (msg.type === 'connect') {
+      cleanup();
+      target = { host: msg.host, port: Number(msg.port), protocol: msg.protocol || 'scp' };
+      if (target.protocol === 'scp') {
+        tcp = new net.Socket();
+        tcp.setTimeout(5000);
+        tcp.connect(target.port, target.host, () => {
+          tcp.setTimeout(0);
+          sendJson({ type: 'status', connected: true, ...target, model: 'Yamaha DM3', message: 'SCP TCP Connected' });
+          sendRaw('devinfo productname');
+        });
+        let buf = '';
+        tcp.on('data', (chunk) => {
+          buf += chunk.toString('utf8');
+          const lines = buf.split(/\\r?\\n/);
+          buf = lines.pop();
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            sendJson({ type: 'rx', raw: line });
+            if (line.includes('productname')) {
+              const parts = line.split(' ');
+              sendJson({ type: 'status', connected: true, ...target, model: parts.slice(-1)[0] || 'DM3', message: 'Connected' });
+            }
+          }
+        });
+        tcp.on('error', (err) => sendJson({ type: 'error', message: err.message }));
+        tcp.on('close', () => sendJson({ type: 'status', connected: false, ...target, message: 'TCP Closed' }));
+      } else {
+        udp = dgram.createSocket('udp4');
+        udp.on('error', (err) => sendJson({ type: 'error', message: err.message }));
+        sendJson({ type: 'status', connected: true, ...target, model: 'DM3 (OSC UDP)', message: 'UDP Ready (send-only)' });
+      }
+    } else if (msg.type === 'disconnect') {
+      cleanup();
+      sendJson({ type: 'status', connected: false, ...target, message: 'Disconnected' });
+    } else if (msg.type === 'sync') {
+      if (target.protocol === 'scp') {
+        sendRaw('devinfo productname');
+        for (let i = 0; i < 16; i++) {
+          sendRaw(\`get MIXER:Current/InCh/Fader/Level \${i} 0\`);
+          sendRaw(\`get MIXER:Current/InCh/Fader/On \${i} 0\`);
+    // ==================== BRIDGE SOURCE READER (SAFE, ZERO-ESCAPE) ====================
+    function getBridgeSource() {
+      const el = document.getElementById('dm3-bridge-source');
+      return el ? el.textContent.trim() : '';
+    }
+
+    // ==================== LIVE CONTROL ENGINE (100% PROTOCOL SYNC) ====================
+    let ws = null;
+    let bridgeWsOpen = false;
+    let dm3Connected = false;
+    let pingStartMs = 0;
+    let protoLogs = [];
+    let logFilter = 'ALL';
+    let logPaused = false;
+    let protoOpen = false;
+    let meterTimer = null;
+
+    function addProtoLog(dir, text) {
+      if (logPaused) return;
+      const t = new Date().toTimeString().slice(0, 8);
+      protoLogs.push({ t, dir, text });
+      if (protoLogs.length > 200) protoLogs.shift();
+      renderProtoLogs();
+    }
+
+    function renderProtoLogs() {
+      const badge = document.getElementById('logCountBadge');
+      if (badge) badge.textContent = protoLogs.length;
+      const list = document.getElementById('protoLogList');
+      if (!list) return;
+      const filtered = protoLogs.filter(l => logFilter === 'ALL' || l.dir === logFilter);
+      list.innerHTML = filtered.length ? filtered.map(l => {
+        const cls = l.dir === 'TX' ? 'text-amber-300' : l.dir === 'RX' ? 'text-emerald-400' : l.dir === 'ERR' ? 'text-rose-400' : 'text-slate-400';
+        const arrow = l.dir === 'TX' ? 'TX →' : l.dir === 'RX' ? 'RX ←' : l.dir === 'ERR' ? 'ERR ' : 'SYS ';
+        return `<div class="leading-tight"><span class="text-slate-600">[${l.t}]</span> <span class="${cls} font-bold">${arrow}</span> <span class="text-slate-200 break-all">${esc(l.text)}</span></div>`;
+      }).join('') : `<div class="text-slate-600 italic">No ${logFilter.toLowerCase()} messages yet.</div>`;
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function setLogFilter(f) {
+      logFilter = f;
+      document.querySelectorAll('[data-lfilt]').forEach(b => {
+        const act = b.getAttribute('data-lfilt') === f;
+        b.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold border ' + (act ? 'bg-brand-600 text-white border-brand-500' : 'surface-subtle text-soft');
+      });
+      renderProtoLogs();
+    }
+
+    function toggleLogPause() { logPaused = !logPaused; document.getElementById('btnLogPause').textContent = logPaused ? 'Resume' : 'Pause'; }
+    function clearProtoLogs() { protoLogs = []; renderProtoLogs(); }
+    function toggleProtoMonitor() {
+      protoOpen = !protoOpen;
+      document.getElementById('protoMonitorBody').classList.toggle('hidden', !protoOpen);
+      document.getElementById('protoChevron').classList.toggle('rotate-180', protoOpen);
+    }
+
+    function applyOriginDetection() {
+      const banner = document.getElementById('originBanner');
+      const useHostBtn = document.getElementById('btnUseHost');
+      const proto = window.location.protocol;
+      if (proto === 'http:') {
+        const autoWs = `ws://${window.location.host}`;
+        state.live.wsUrl = autoWs;
+        useHostBtn.classList.remove('hidden');
+        banner.className = 'rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300 flex items-start gap-2.5';
+        banner.innerHTML = `<i class="fa-solid fa-circle-check mt-0.5 text-emerald-400 shrink-0"></i><div><strong>Served by Local Bridge — Mobile Wi-Fi Ready:</strong> Auto-configured WebSocket URL to <code class="font-mono">${esc(autoWs)}</code>. Phones and tablets on the same Wi-Fi can control the DM3 with zero mixed-content blocks.</div>`;
+      } else if (proto === 'https:') {
+        state.live.wsUrl = 'ws://localhost:8080';
+        useHostBtn.classList.add('hidden');
+        banner.className = 'rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-300 flex items-start gap-2.5';
+        banner.innerHTML = `<i class="fa-solid fa-shield-halved mt-0.5 text-amber-400 shrink-0"></i><div><strong>HTTPS Mixed-Content Notice:</strong> Browsers block <code class="font-mono">ws://</code> from <code class="font-mono">https://</code> pages (e.g., GitHub Pages). For phones/tablets on Wi-Fi, run <code class="font-mono">node dm3-bridge.js</code> on your laptop and open <strong><code class="font-mono">http://&lt;laptop-ip&gt;:8080/</code></strong> instead.</div>`;
+      } else {
+        state.live.wsUrl = 'ws://localhost:8080';
+        useHostBtn.classList.add('hidden');
+        banner.className = 'rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-3 text-xs text-cyan-200 flex items-start gap-2.5';
+        banner.innerHTML = `<i class="fa-solid fa-folder-open mt-0.5 text-cyan-400 shrink-0"></i><div><strong>Opened via file://:</strong> Defaulting bridge URL to <code class="font-mono">ws://localhost:8080</code>. Run <code class="font-mono">node dm3-bridge.js</code> in the same folder to serve this app to phones and tablets over Wi-Fi.</div>`;
+      }
+      document.getElementById('liveWsUrl').value = state.live.wsUrl;
+    }
+
+    function useCurrentHostWs() {
+      if (window.location.protocol !== 'http:') return;
+      const wsUrl = `ws://${window.location.host}`;
+      document.getElementById('liveWsUrl').value = wsUrl;
+      state.live.wsUrl = wsUrl;
+      saveState();
+      showToast(`Set WS URL to ${wsUrl}`, 'success');
+    }
+
+    async function testBridgeHealth() {
+      const badge = document.getElementById('healthBadge');
+      badge.textContent = 'Checking...';
+      badge.className = 'text-[9px] font-mono text-amber-400 truncate';
+      try {
+        const wsUrl = document.getElementById('liveWsUrl').value.trim();
+        let healthUrl = '/health';
+        if (window.location.protocol !== 'http:' || (wsUrl && !wsUrl.includes(window.location.host))) {
+          healthUrl = wsUrl.replace(/^ws:/i, 'http:').replace(/^wss:/i, 'https:').replace(/\/ws\/?$/i, '').replace(/\/$/, '') + '/health';
+        }
+        const res = await fetch(healthUrl, { cache: 'no-store' });
+        const data = await res.json();
+        badge.textContent = `OK · DM3:${data.connected ? 'ON' : 'OFF'} · ${data.clients ?? 0} cli`;
+        badge.className = 'text-[9px] font-mono text-emerald-400 truncate';
+        addProtoLog('SYS', `/health OK (${healthUrl}): connected=${data.connected}, clients=${data.clients}`);
+      } catch (err) {
+        badge.textContent = 'Offline';
+        badge.className = 'text-[9px] font-mono text-rose-400 truncate';
+        addProtoLog('ERR', `/health check failed: ${err.message}`);
+      }
+    }
+
+    function setLiveMode(m) {
+      if (ws) disconnectLive();
+      state.live.controlMode = m;
+      bridgeWsOpen = (m === 'demo');
+      dm3Connected = (m === 'demo');
+      saveState();
+      updateLiveStatusUI();
+      addProtoLog('SYS', m === 'demo' ? 'Switched to Demo (Simulated) mode.' : 'Switched to Live Bridge (WebSocket) mode.');
+    }
+
+    function updateLiveStatusUI() {
+      const isDemo = state.live.controlMode === 'demo';
+      document.getElementById('btnLiveDemo').className = isDemo ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white' : 'px-2.5 py-1 rounded-lg text-soft';
+      document.getElementById('btnLiveBridge').className = !isDemo ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white' : 'px-2.5 py-1 rounded-lg text-soft';
+
+      const dot = document.getElementById('liveNavDot');
+      const wsBadge = document.getElementById('bridgeWsBadge');
+      const dm3Badge = document.getElementById('dm3SockBadge');
+      const btn = document.getElementById('btnLiveConnect');
+
+      if (isDemo) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse absolute top-1 right-2 sm:right-5 ring-2 ring-slate-900';
+        wsBadge.className = 'px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        wsBadge.textContent = 'Bridge WS: DEMO';
+        dm3Badge.className = 'px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        dm3Badge.textContent = 'DM3: SIM';
+        btn.innerHTML = '<i class="fa-solid fa-play"></i><span>Simulate Connect</span>';
+        document.getElementById('liveLatency').textContent = 'ping: 2 ms';
+      } else {
+        wsBadge.className = 'px-2 py-0.5 rounded-full font-bold ' + (bridgeWsOpen ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700/60 text-slate-300 border border-slate-600');
+        wsBadge.textContent = bridgeWsOpen ? 'Bridge WS: OPEN' : 'Bridge WS: OFF';
+        dm3Badge.className = 'px-2 py-0.5 rounded-full font-bold ' + (dm3Connected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700/60 text-slate-300 border border-slate-600');
+        dm3Badge.textContent = dm3Connected ? `DM3: ${state.live.protocol.toUpperCase()} ON` : 'DM3: OFF';
+        dot.className = (bridgeWsOpen && dm3Connected)
+          ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse absolute top-1 right-2 sm:right-5 ring-2 ring-slate-900'
+          : 'w-2 h-2 rounded-full bg-slate-500 absolute top-1 right-2 sm:right-5 ring-2 ring-slate-900';
+        btn.innerHTML = bridgeWsOpen
+          ? '<i class="fa-solid fa-plug-circle-xmark"></i><span>Disconnect</span>'
+          : '<i class="fa-solid fa-plug"></i><span>Connect Bridge &amp; DM3</span>';
+      }
+      document.getElementById('liveActiveTarget').textContent = `Active: ${state.live.host}:${state.live.port}`;
+    }
+
+    function toggleLiveConnection() {
+      if (state.live.controlMode === 'demo') {
+        addProtoLog('TX', 'ping');
+        addProtoLog('RX', 'pong (2 ms, Demo)');
+        showToast('Demo ping OK (2 ms)', 'success');
+        return;
+      }
+      if (ws && bridgeWsOpen) { disconnectLive(); return; }
+      if (!validateLiveIp()) { showToast('Enter a valid DM3 IPv4 address', 'error'); return; }
+      connectBridge();
+    }
+
+    function connectBridge() {
+      saveLiveConfig();
+      addProtoLog('SYS', `Connecting to bridge ${state.live.wsUrl}...`);
+      try {
+        ws = new WebSocket(state.live.wsUrl);
+        ws.onopen = () => {
+          bridgeWsOpen = true;
+          updateLiveStatusUI();
+          addProtoLog('SYS', `WebSocket open — connecting ${state.live.protocol.toUpperCase()} to ${state.live.host}:${state.live.port}`);
+          ws.send(JSON.stringify({ type: 'connect', ip: state.live.host, protocol: state.live.protocol, port: state.live.port }));
+        };
+        ws.onmessage = (ev) => {
+          let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+          if (msg.type === 'status') {
+            dm3Connected = !!msg.connected;
+            addProtoLog('SYS', msg.message || (dm3Connected ? 'DM3 Connected' : 'DM3 Disconnected'));
+            updateLiveStatusUI();
+          } else if (msg.type === 'tx') {
+            const out = typeof msg.data === 'object' ? `${msg.data.address} ${(msg.data.args || []).join(' ')}`.trim() : String(msg.data ?? '');
+            addProtoLog('TX', out);
+          } else if (msg.type === 'rx') {
+            const out = msg.data || (msg.address ? `${msg.address} ${(msg.args || []).join(' ')}`.trim() : msg.rawHex || '');
+            addProtoLog('RX', out);
+          } else if (msg.type === 'error') {
+            addProtoLog('ERR', msg.message || 'Bridge error');
+            showToast(msg.message || 'Bridge error', 'error');
+          } else if (msg.type === 'pong') {
+            const rtt = pingStartMs ? Math.max(1, Math.round(performance.now() - pingStartMs)) : 0;
+            document.getElementById('liveLatency').textContent = `ping: ${rtt} ms`;
+            addProtoLog('RX', `pong (${rtt} ms)`);
+          }
+        };
+        ws.onerror = () => {
+          addProtoLog('ERR', 'WebSocket error — is node dm3-bridge.js running?');
+          showToast('Bridge unreachable — check dm3-bridge.js', 'error');
+        };
+        ws.onclose = () => {
+          bridgeWsOpen = false;
+          dm3Connected = false;
+          ws = null;
+          updateLiveStatusUI();
+          addProtoLog('SYS', 'WebSocket closed.');
+        };
+      } catch (e) {
+        addProtoLog('ERR', 'Connection failed: ' + e.message);
+        showToast('WebSocket failed', 'error');
+      }
+    }
+
+    function disconnectLive() {
+      if (ws) {
+        try { ws.send(JSON.stringify({ type: 'disconnect' })); ws.close(); } catch (e) {}
+        ws = null;
+      }
+      bridgeWsOpen = false;
+      dm3Connected = false;
+      updateLiveStatusUI();
+    }
+
+    function sendLivePing() {
+      if (state.live.controlMode === 'demo') {
+        document.getElementById('liveLatency').textContent = 'ping: 2 ms';
+        addProtoLog('TX', '{"type":"ping"}');
+        addProtoLog('RX', '{"type":"pong"} (2 ms)');
+        return;
+      }
+      if (ws && ws.readyState === 1) {
+        pingStartMs = performance.now();
+        ws.send(JSON.stringify({ type: 'ping' }));
+        addProtoLog('TX', '{"type":"ping"}');
+      } else {
+        showToast('Connect to bridge first', 'error');
+      }
+    }
+
+    // Build exact Yamaha SCP / OSC raw line and send via { type: "raw", data }
+    function sendBridgeRaw(line) {
+      if (state.live.controlMode === 'demo') {
+        addProtoLog('TX', line);
+        return;
+      }
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'raw', data: line }));
+      } else {
+        showToast('Not connected to bridge', 'error');
+      }
+    }
+
+    function sendRawCommand() {
+      const inp = document.getElementById('rawCmdInput');
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      sendBridgeRaw(cmd);
+      inp.value = '';
+    }
+
+    function openBridgeModal() {
+      document.getElementById('bridgeCodePreview').textContent = getBridgeSource();
+      document.getElementById('bridgeHttpsWarn').classList.toggle('hidden', window.location.protocol !== 'https:');
+      openModal('bridgeModal');
+    }
+    function copyBridgeScript() { copyText(getBridgeSource(), 'dm3-bridge.js copied!'); }
+    function copySetupCmd() { copyText('npm init -y && npm install ws && node dm3-bridge.js', 'Setup command copied!'); }
+    function downloadBridgeScript() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([getBridgeSource()], { type: 'application/javascript' }));
+      a.download = 'dm3-bridge.js';
+      a.click();
+      showToast('Downloaded dm3-bridge.js', 'success');
+    }
+
+    // ---------- MIXER SURFACE RENDERING & INTERACTIONS ----------
+    function toggleFaderLock() {
+      state.live.lockFaders = !state.live.lockFaders;
+      saveState();
+      renderLiveMixer();
+    }
+
+    function setLiveBank(b) { state.live.bank = b; saveState(); renderLiveMixer(); }
+    function setLiveSofBus(b) { state.live.sofBus = b; saveState(); renderLiveMixer(); }
+
+    function getActiveBankStrips() {
+      const m = state.live.mixer;
+      if (state.live.bank === 'ch1_8') return m.ch.slice(0, 8).map(s => ({ ...s, busType: 'ch' }));
+      if (state.live.bank === 'ch9_16') return m.ch.slice(8, 16).map(s => ({ ...s, busType: 'ch' }));
+      if (state.live.bank === 'mix_fx') return [...m.mix.map(s => ({ ...s, busType: 'mix' })), ...m.fx.map(s => ({ ...s, busType: 'fx' }))];
+      return [...m.mtx.map(s => ({ ...s, busType: 'mtx' })), { ...m.st, index: 0, busType: 'st' }];
+    }
+
+    function getStripLevel(strip) {
+      const sof = state.live.sofBus;
+      if (sof !== 'main' && strip.busType === 'ch') return strip.sends[sof] ?? -13800;
+      return strip.level;
+    }
+
+    function setStripLevel(busType, idx, sliderPos) {
+      if (state.live.lockFaders) return;
+      const val = sliderToYamahaDb(sliderPos);
+      const m = state.live.mixer;
+      const sof = state.live.sofBus;
+
+      if (sof !== 'main' && busType === 'ch') {
+        m.ch[idx].sends[sof] = val;
+      } else if (busType === 'st') {
+        m.st.level = val;
+      } else {
+        m[busType][idx].level = val;
+      }
+      saveState();
+
+      const lbl = document.getElementById(`lv-db-${busType}-${idx}`);
+      if (lbl) lbl.textContent = formatYamahaDb(val);
+
+      if (state.live.protocol === 'scp') {
+        const pathMap = { ch: 'InCh', mix: 'Mix', fx: 'FxRtn', mtx: 'Mtx', st: 'St' };
+        sendBridgeRaw(`set MIXER:Current/${pathMap[busType] || 'InCh'}/Fader/Level ${idx} 0 ${val}`);
+      } else {
+        const addr = busType === 'st' ? '/st/fdr' : `/${busType}/${idx + 1}/fdr`;
+        sendBridgeRaw(`${addr} ${(val / 100).toFixed(1)}`);
+      }
+    }
+    function toggleStripMute(busType, idx) {
+      if (state.live.lockFaders) return;
+      const m = state.live.mixer;
+      const item = busType === 'st' ? m.st : m[busType][idx];
+      item.on = !item.on;
+      saveState();
+      renderLiveMixer();
+      const onBit = item.on ? 1 : 0; // Yamaha SCP semantics: 1 = ON/unmuted, 0 = muted
+      if (state.live.protocol === 'scp') {
+        const pathMap = { ch: 'InCh', mix: 'Mix', fx: 'FxRtn', mtx: 'Mtx', st: 'St' };
+        sendBridgeRaw(`set MIXER:Current/${pathMap[busType] || 'InCh'}/Fader/On ${idx} 0 ${onBit}`);
+      } else {
+        const addr = busType === 'st' ? '/st/on' : `/${busType}/${idx + 1}/on`;
+        sendBridgeRaw(`${addr} ${onBit}`);
+      }
+    }
+
+    function renameStrip(busType, idx, el) {
+      const m = state.live.mixer;
+      const item = busType === 'st' ? m.st : m[busType][idx];
+      const next = el.value.trim().slice(0, 12);
+      if (next) {
+        item.name = next;
+        saveState();
+        if (state.live.protocol === 'scp') {
+          sendBridgeRaw(`set MIXER:Current/InCh/Label/Name ${idx} 0 "${next}"`);
+        }
+      }
+    }
+
+    function openMuteAllModal() {
+      document.getElementById('confirmActionTitle').textContent = 'Mute All 16 Inputs?';
+      document.getElementById('confirmActionDesc').textContent = 'This will turn OFF (mute) CH 1–16 immediately.';
+      document.getElementById('btnConfirmActionYes').onclick = () => {
+        state.live.mixer.ch.forEach((c, i) => {
+          c.on = false;
+          if (state.live.protocol === 'scp') sendBridgeRaw(`set MIXER:Current/InCh/Fader/On ${i} 0 0`);
+          else sendBridgeRaw(`/ch/${i + 1}/on 0`);
+        });
+        saveState();
+        closeModal('confirmActionModal');
+        renderLiveMixer();
+        showToast('All inputs muted', 'success');
+      };
+      openModal('confirmActionModal');
+    }
+
+    function renderLiveMixer() {
+      const locked = !!state.live.lockFaders;
+      const sof = state.live.sofBus;
+      const isMixSof = sof.startsWith('mix');
+      const isFxSof = sof.startsWith('fx');
+
+      const lockBtn = document.getElementById('btnLockFaders');
+      lockBtn.setAttribute('aria-pressed', locked);
+      lockBtn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 ' +
+        (locked ? 'bg-amber-500 text-slate-950 border-amber-400' : 'surface-subtle text-muted');
+      lockBtn.innerHTML = `<i class="fa-solid ${locked ? 'fa-lock' : 'fa-lock-open'}"></i><span>${locked ? 'Faders Locked' : 'Lock Faders'}</span>`;
+
+      document.getElementById('chkConfirmScene').checked = !!state.live.confirmScene;
+      document.getElementById('liveSofSelect').value = sof;
+      const sofBadge = document.getElementById('sofBadge');
+      if (sof === 'main') { sofBadge.textContent = 'MAIN ST'; sofBadge.className = 'text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'; }
+      else if (isMixSof) { sofBadge.textContent = `SOF: ${sof.toUpperCase()}`; sofBadge.className = 'text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40'; }
+      else { sofBadge.textContent = `SOF: ${sof.toUpperCase()}`; sofBadge.className = 'text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'; }
+
+      document.querySelectorAll('[data-bank-btn]').forEach(b => {
+        const act = b.getAttribute('data-bank-btn') === state.live.bank;
+        b.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ' + (act ? 'bg-brand-600 text-white border-brand-500' : 'surface-subtle text-soft hover:text-main');
+      });
+
+      const strips = getActiveBankStrips();
+      const faderClass = isMixSof ? 'sof-mix' : isFxSof ? 'sof-fx' : '';
+      const hdrTint = isMixSof ? 'bg-amber-500/20 border-amber-500/40' : isFxSof ? 'bg-indigo-500/20 border-indigo-500/40' : 'bg-slate-900 border-slate-700';
+
+      document.getElementById('liveFaderGrid').innerHTML = strips.map(s => {
+        const lvl = getStripLevel(s);
+        const pos = yamahaDbToSlider(lvl);
+        const tag = s.busType === 'ch' ? `CH ${s.index + 1}` : s.busType.toUpperCase();
+        return `
+          <div class="rounded-xl bg-slate-950 border ${isMixSof && s.busType==='ch' ? 'border-amber-500/40' : isFxSof && s.busType==='ch' ? 'border-indigo-500/40' : 'border-slate-800'} p-2 flex flex-col items-center gap-1.5 text-white">
+            <div class="w-full rounded-lg px-1.5 py-0.5 border text-center ${hdrTint}">
+              <div class="text-[9px] font-mono text-slate-400">${tag}</div>
+              <input value="${esc(s.name)}" onchange="renameStrip('${s.busType}',${s.index},this)" aria-label="${tag} label" class="w-full bg-transparent text-center text-[10.5px] font-bold text-white focus:outline-none focus:bg-slate-800 rounded" />
+            </div>
+            <button onclick="toggleStripMute('${s.busType}',${s.index})" ${locked?'disabled':''} class="w-full py-1.5 rounded-lg text-[10px] font-mono font-extrabold border transition-all ${s.on ? 'bg-emerald-500/20 border-emerald-500/70 text-emerald-300' : 'bg-rose-600/80 border-rose-500 text-white'} ${locked?'opacity-50 cursor-not-allowed':''}">
+              ${s.on ? 'ON' : 'MUTE'}
+            </button>
+            <div class="flex items-center justify-center gap-1.5 h-[146px] w-full">
+              <div class="w-2 h-[132px] rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex flex-col justify-end">
+                <div id="lv-mtr-${s.busType}-${s.index}" class="meter-fill w-full rounded-full bg-emerald-400" style="height:${s.on?18:0}%"></div>
+              </div>
+              <div class="w-7 flex items-center justify-center">
+                <input id="lv-fdr-${s.busType}-${s.index}" type="range" min="0" max="1000" value="${pos}" ${locked?'disabled':''} oninput="setStripLevel('${s.busType}',${s.index},this.value)" ondblclick="resetStripUnity('${s.busType}',${s.index})" class="v-fader ${s.busType==='ch'?faderClass:''}" aria-label="${esc(s.name)} fader" />
+              </div>
+            </div>
+            <div id="lv-db-${s.busType}-${s.index}" class="text-[10px] font-mono font-bold text-slate-300">${formatYamahaDb(lvl)}</div>
+            <div class="grid grid-cols-2 gap-1 w-full">
+              <button onclick="nudgeStrip('${s.busType}',${s.index},-0.5)" ${locked?'disabled':''} class="py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-mono font-bold text-slate-300">-0.5</button>
+              <button onclick="nudgeStrip('${s.busType}',${s.index},0.5)" ${locked?'disabled':''} class="py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-mono font-bold text-slate-300">+0.5</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Pinned Stereo Master Strip
+      const st = state.live.mixer.st;
+      const stPos = yamahaDbToSlider(st.level);
+      document.getElementById('liveMasterStrip').innerHTML = `
+        <div class="text-center lg:w-full">
+          <div class="text-[9px] font-mono font-bold text-rose-400 tracking-wider">MASTER</div>
+          <div class="text-[11px] font-extrabold">ST L/R</div>
+        </div>
+        <button onclick="toggleStripMute('st',0)" ${locked?'disabled':''} class="px-3 lg:w-full py-1.5 rounded-lg text-[10px] font-mono font-extrabold border transition-all ${st.on ? 'bg-emerald-500/20 border-emerald-500/70 text-emerald-300' : 'bg-rose-600 border-rose-400 text-white'}">
+          ${st.on ? 'ON' : 'MUTE'}
+        </button>
+        <div class="flex items-center justify-center gap-1.5 h-[146px] hidden lg:flex">
+          <div class="w-2.5 h-[132px] rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex flex-col justify-end">
+            <div id="lv-mtr-st-0" class="meter-fill w-full rounded-full bg-emerald-400" style="height:${st.on?35:0}%"></div>
+          </div>
+          <div class="w-7 flex items-center justify-center">
+            <input id="lv-fdr-st-0" type="range" min="0" max="1000" value="${stPos}" ${locked?'disabled':''} oninput="setStripLevel('st',0,this.value)" ondblclick="resetStripUnity('st',0)" class="v-fader master-fader" aria-label="Stereo Master Fader" />
+          </div>
+        </div>
+        <div id="lv-db-st-0" class="text-[10.5px] font-mono font-extrabold text-rose-300">${formatYamahaDb(st.level)}</div>
+      `;
+    }
+
+    function startMeterLoop() {
+      if (meterTimer) clearInterval(meterTimer);
+      meterTimer = setInterval(() => {
+        if (state.tab !== 'live') return;
+        const isDemo = state.live.controlMode === 'demo';
+        const strips = getActiveBankStrips();
+        strips.forEach(s => {
+          const el = document.getElementById(`lv-mtr-${s.busType}-${s.index}`);
+          if (!el) return;
+          if (!s.on) { el.style.height = '0%'; return; }
+          const lvl = getStripLevel(s);
+          if (lvl <= -13800) { el.style.height = '0%'; return; }
+          const base = Math.max(8, Math.min(88, (yamahaDbToSlider(lvl) / 1000) * 85));
+          const pct = isDemo ? Math.max(4, Math.min(98, base + (Math.random() - 0.45) * 28)) : Math.max(6, Math.min(90, base * 0.45 + (Math.random() * 4)));
+          el.style.height = `${pct}%`;
+          el.style.backgroundColor = pct > 88 ? '#ef4444' : pct > 72 ? '#f59e0b' : '#10b981';
+        });
+        const stEl = document.getElementById('lv-mtr-st-0');
+        if (stEl) {
+          const stOn = state.live.mixer.st.on;
+          const pct = !stOn ? 0 : isDemo ? Math.max(18, Math.min(94, 48 + Math.random() * 32)) : 12 + Math.random() * 3;
+          stEl.style.height = `${pct}%`;
+          stEl.style.backgroundColor = pct > 86 ? '#ef4444' : pct > 70 ? '#f59e0b' : '#10b981';
+        }
+      }, 150);
+    }
+
+    // ---------- SCENE RECALL STRIP ----------
+    function setSceneBank(b) { state.live.sceneBank = b; saveState(); renderSceneStrip(); }
+    function recallSceneFromInput() {
+      const n = Math.max(1, Math.min(100, Number(document.getElementById('sceneNumInput').value) || 1));
+      requestSceneRecall(n);
+    }
+    function requestSceneRecall(num) {
+      const doIt = () => {
+        state.live.activeScene = num;
+        saveState();
+        document.getElementById('sceneNumInput').value = num;
+        if (state.live.protocol === 'scp') sendBridgeRaw(`ssrecall_ex scene_${state.live.sceneBank.toLowerCase()} ${num}`);
+        else sendBridgeRaw(`/scene/recall ${num}`);
+        renderSceneStrip();
+        showToast(`Recalled Scene ${state.live.sceneBank}-${String(num).padStart(3,'0')}`, 'success');
+      };
+      if (state.live.confirmScene) {
+        document.getElementById('confirmActionTitle').textContent = `Recall Scene ${state.live.sceneBank}-${String(num).padStart(3,'0')}?`;
+        document.getElementById('confirmActionDesc').textContent = 'This will load the saved console scene.';
+        document.getElementById('btnConfirmActionYes').onclick = () => { closeModal('confirmActionModal'); doIt(); };
+        openModal('confirmActionModal');
+      } else { doIt(); }
+    }
+    function renameQuickScene(i) {
+      const cur = state.live.quickScenes[i].label;
+      const box = document.getElementById(`qsc-${i}`);
+      if (!box) return;
+      box.innerHTML = `<input value="${esc(cur)}" autofocus onblur="finishQuickSceneRename(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-slate-900 text-white text-[10px] font-bold px-1 py-0.5 rounded focus:outline-none" />`;
+    }
+    function finishQuickSceneRename(i, val) {
+      if (val.trim()) state.live.quickScenes[i].label = val.trim().slice(0, 18);
+      saveState(); renderSceneStrip();
+    }
+    function renderSceneStrip() {
+      document.getElementById('btnSceneBankA').className = state.live.sceneBank === 'A' ? 'px-2 py-0.5 rounded bg-brand-600 text-white' : 'px-2 py-0.5 rounded text-soft';
+      document.getElementById('btnSceneBankB').className = state.live.sceneBank === 'B' ? 'px-2 py-0.5 rounded bg-brand-600 text-white' : 'px-2 py-0.5 rounded text-soft';
+      document.getElementById('quickScenesGrid').innerHTML = state.live.quickScenes.map((s, i) => `
+        <button id="qsc-${i}" onclick="requestSceneRecall(${s.num})" ondblclick="event.stopPropagation();renameQuickScene(${i})" class="px-2 py-1.5 rounded-xl text-[10.5px] font-bold border truncate transition-all ${state.live.activeScene === s.num ? 'bg-brand-600 text-white border-brand-400 shadow-sm' : 'surface-subtle hover:border-brand-500'}">
+          ${esc(s.label)}
+        </button>
+      `).join('');
+    }
+
+    // ==================== TAB 2: FLOWS (Workflows from v3) ====================
+    function svgFrame(title, subtitle, bodyHtml) {
+      return `<svg viewBox="0 0 680 290" class="w-full h-auto rounded-xl bg-slate-950 border border-slate-800 block" font-family="Inter, sans-serif">
+        <defs><linearGradient id="dm3Chassis" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="scrGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#172554"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
+        <rect x="0" y="0" width="680" height="290" fill="#070d1b"/>
+        <rect x="12" y="10" width="656" height="28" rx="7" fill="#0f172a" stroke="#1e293b"/>
+        <circle cx="26" cy="24" r="4" fill="#10b981"/>
+        <text x="38" y="28" fill="#e2e8f0" font-size="11" font-weight="700">${esc(title)}</text>
+        <text x="656" y="28" text-anchor="end" fill="#64748b" font-family="JetBrains Mono" font-size="9.5">${esc(subtitle)}</text>
+        ${bodyHtml}
+      </svg>`;
+    }
+    const callout = (x, y, n) => `<circle cx="${x}" cy="${y}" r="11" fill="#f97316" stroke="#0f172a" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${n}</text>`;
+
+    const INST_PRESETS = {
+      acoustic: { name:'Acoustic Guitar', icon:'fa-guitar', hpf:90, low:-2.5, mid:-3, high:3, comp:'2.5:1 · 20ms · 3dB GR', fx1:'REV-X Hall (18%)', fx2:'Subtle Delay (8%)', pan:'Pan 30% L/R', input:'Active DI → CH 10 XLR', tip:'Roll off 250–350 Hz mud to keep vocals clear.' },
+      electric: { name:'Electric Guitar', icon:'fa-bolt', hpf:85, low:-1.5, mid:-2, high:1.5, comp:'2:1 · 15ms · 2dB GR', fx1:'Plate Rev (14%)', fx2:'Stereo Delay (16%)', pan:'Pan 45% L/R', input:'Modeler TRS → CH 13–14', tip:'HPF at 85 Hz keeps low end out of the kick.' },
+      bass:     { name:'Bass Guitar', icon:'fa-wave-square', hpf:40, low:2, mid:-3, high:2.5, comp:'4:1 · 12ms · 5dB GR', fx1:'OFF (0%)', fx2:'OFF (0%)', pan:'Center (0)', input:'Active DI (+48V) → CH 8', tip:'Keep Bass dry & centered for punch.' },
+      keys:     { name:'Keys / Piano', icon:'fa-keyboard', hpf:75, low:-2, mid:-2.5, high:2, comp:'3:1 · 18ms · 3dB GR', fx1:'Hall Rev (20%)', fx2:'Chorus/Mod (10%)', pan:'Hard Stereo L/R', input:'Stereo TRS → CH 13–14', tip:'Stereo-Link CH 13–14 for locked balance.' },
+      drums:    { name:'Drums (Kit)', icon:'fa-drum', hpf:35, low:3, mid:-5, high:3.5, comp:'4:1 · 15ms · 5dB GR', fx1:'Snare Plate (22%)', fx2:'Room (12%)', pan:'OH L/R Wide', input:'Kit Mics → CH 1–7 XLR', tip:'Kick dry; reverb mainly on Snare & Toms.' },
+      ukulele:  { name:'Ukulele', icon:'fa-music', hpf:120, low:-3, mid:-2, high:3, comp:'2.5:1 · 12ms · 3dB GR', fx1:'Bright Plate (22%)', fx2:'Light Slap (10%)', pan:'Pan 25% R', input:'Active DI → CH 9 XLR', tip:'120 Hz HPF removes body knocks.' },
+    };
+    const MIC_PRESETS = {
+      worship: { name:'Worship / Ballad', hpf:'100 Hz', comp:'3:1 (4 dB GR)', fx1:'REV-X Hall · 2.4s', fx2:'1/8D Dotted Delay (18%)', send:'FX1 -6 dB · FX2 -12 dB' },
+      pop:     { name:'Pop / Rock Live', hpf:'110 Hz', comp:'4:1 (5 dB GR)', fx1:'REV-X Plate · 1.6s', fx2:'1/4 Note Delay (15%)', send:'FX1 -9 dB · FX2 -10 dB' },
+      speech:  { name:'Crisp Speech / Host', hpf:'120 Hz', comp:'3:1 + Automixer', fx1:'Bypass (0%)', fx2:'Bypass (0%)', send:'DRY ONLY' },
+    };
+
+    function getWorkflowSteps() {
+      const cat = state.wfCat;
+      if (cat === 'rec') {
+        const m = state.wfRecMode;
+        const mLbl = m === 'usba' ? 'USB Stick 2-Track' : m === 'usbb' ? 'USB-B 18×18 DAW' : 'Dante DVS 16×16';
+        return [
+          { id:`rec_${m}_1`, title:'1. Prep Drive / Driver & Format', time:'3 min', diff:'Easy', path: m==='usba'?'FRONT USB-A > SAVE > FORMAT':m==='usbb'?'Steinberg USB Driver':'Dante Controller + DVS', badges:[m==='usba'?'FAT32 ≤32GB':m==='usbb'?'18×18 Audio':'16×16 Dante','48 kHz'],
+            bullets:[m==='usba'?'Format USB flash drive FAT32 inside DM3 SAVE screen.':m==='usbb'?'Install Yamaha Steinberg USB Driver on Windows (plug-and-play on Mac).':'Install Dante Virtual Soundcard (DVS) + Dante Controller.','Confirm sample rate plan (48 kHz standard).'],
+            tip:'Run a 15-second test recording before doors open.',
+            svg: svgFrame(`STEP 1 · ${mLbl}`, 'PREP & FORMAT', `<rect x="40" y="75" width="210" height="145" rx="14" fill="url(#dm3Chassis)" stroke="#334155" stroke-width="2"/><text x="145" y="135" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="12" font-weight="700">${m==='usba'?'FAT32 · 32GB':m==='usbb'?'USB Driver OK':'DVS 16×16 OK'}</text><path d="M250 147 L390 147" stroke="#06b6d4" stroke-width="4" class="flow-line"/><rect x="390" y="70" width="240" height="155" rx="14" fill="url(#dm3Chassis)" stroke="#475569" stroke-width="2"/><text x="510" y="140" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">YAMAHA DM3</text><text x="510" y="162" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11">Clock: 48 kHz</text>${callout(145,68,'1')}${callout(510,63,'2')}`) },
+          { id:`rec_${m}_2`, title:'2. Physical Cable Connection', time:'2 min', diff:'Easy', path: m==='usba'?'FRONT > USB-A':m==='usbb'?'REAR > USB TO HOST':'REAR > DANTE PRI', badges:['Secure Cable','Strain Relief'],
+            bullets:[m==='usba'?'Insert USB drive into front USB-A port next to PHONES.':m==='usbb'?'Connect USB-B cable directly to laptop (avoid hubs).':'Connect Cat5e/6 from DANTE PRIMARY to laptop/switch.'],
+            tip:'Route cables clear of power adapters.',
+            svg: svgFrame('STEP 2 · Physical Hookup', mLbl, `<rect x="45" y="78" width="260" height="140" rx="14" fill="url(#dm3Chassis)" stroke="#475569" stroke-width="2"/><text x="175" y="152" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="12" font-weight="700">${m==='usba'?'FRONT USB-A':m==='usbb'?'REAR USB-B':'DANTE PRIMARY'}</text><path d="M305 148 L455 148" stroke="#06b6d4" stroke-width="5" class="flow-line"/><rect x="455" y="92" width="175" height="112" rx="12" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/><text x="542" y="152" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="11">LINK ACTIVE</text>`) },
+          { id:`rec_${m}_3`, title:'3. Sample Rate & Clock Sync', time:'2 min', diff:'Easy', path:'SETUP > WORD CLOCK > 48 kHz', badges:['48 kHz / 96 kHz','Match DAW'],
+            bullets:['Match DM3 Word Clock to your DAW project sample rate.','Mismatched clock causes pitch shifts or dropouts.'],
+            tip:'Use 48 kHz for live video sync.',
+            svg: svgFrame('STEP 3 · Word Clock Sync', '48 kHz STANDARD', `<rect x="140" y="65" width="400" height="175" rx="14" fill="url(#scrGrad)" stroke="#3b82f6" stroke-width="2"/><text x="340" y="128" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="24" font-weight="800">48 kHz</text><text x="340" y="165" text-anchor="middle" fill="#cbd5e1" font-size="12">Matches Live Video &amp; DAW Multitrack</text>`) },
+          { id:`rec_${m}_4`, title:'4. Recorder / Direct-Out Patch', time:'3 min', diff:'Medium', path:m==='usba'?'RECORDER > ST L/R':'PATCH > DIRECT OUT > USB 1–18', badges:['Pre-Fader ISO','ST Ref'],
+            bullets:[m==='usba'?'Assign STEREO L/R to USB-A recorder patch.':'Route CH 1–16 Direct Outs to USB/Dante 1–16 (pre-fader) and ST L/R to 17–18.'],
+            tip:'Pre-fader capture lets you remix cleanly later.',
+            svg: svgFrame('STEP 4 · Direct-Out Patch', 'SIGNAL ROUTE', `<rect x="45" y="80" width="180" height="140" rx="10" fill="#1e293b" stroke="#475569"/><text x="135" y="154" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono" font-size="12">CH 1–16 + ST</text><path d="M225 150 L445 150" stroke="#10b981" stroke-width="4" class="flow-line"/><rect x="445" y="80" width="185" height="140" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/><text x="537" y="154" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="12">${m==='usba'?'2-Track WAV':'18×18 Tracks'}</text>`) },
+          { id:`rec_${m}_5`, title:'5. Gain Staging & Headroom', time:'3 min', diff:'Easy', path:'HOME > METER', badges:['-12 to -6 dBFS','No Clip'],
+            bullets:['Target average peaks in -12 to -6 dBFS.','Avoid 0 dBFS digital clipping at all costs.'],
+            tip:'Watch loud snare & peak vocal hits.',
+            svg: svgFrame('STEP 5 · Recording Headroom', 'dBFS SWEET SPOT', `<rect x="65" y="108" width="550" height="48" rx="8" fill="#020617" stroke="#334155"/><rect x="70" y="113" width="280" height="38" rx="5" fill="#10b981"/><rect x="352" y="113" width="160" height="38" rx="4" fill="#f59e0b"/><rect x="514" y="113" width="96" height="38" rx="5" fill="#ef4444"/><text x="432" y="137" text-anchor="middle" fill="#451a03" font-family="JetBrains Mono" font-size="12" font-weight="800">-12 to -6</text>`) },
+          { id:`rec_${m}_6`, title:'6. Transport & Safe Stop', time:'2 min', diff:'Easy', path:'RECORDER > STOP FIRST', badges:['Finalize WAV','Headphone Check'],
+            bullets:['Verify audio in headphones via PHONES cue.','Press STOP and wait 2 seconds before removing USB flash drive.'],
+            tip:'FAT32 limits single WAV files to 4 GB (~3.8 hrs stereo).',
+            svg: svgFrame('STEP 6 · Safe Stop', 'FINALIZE FILE', `<circle cx="235" cy="148" r="34" fill="#dc2626"/><text x="235" y="153" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">REC</text><rect x="330" y="114" width="68" height="68" rx="12" fill="#334155"/><rect x="348" y="132" width="32" height="32" rx="4" fill="#fff"/><text x="364" y="206" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">STOP FIRST</text>`) },
+        ];
+      }
+      if (cat === 'stream') {
+        const isObs = state.wfStreamMode === 'obs';
+        return [
+          { id:`st_${state.wfStreamMode}_1`, title:'1. Dedicated Broadcast Bus', time:'2 min', diff:'Easy', path:'MIX 1/2 (LINKED PRE)', badges:['Independent','Pre-Fader'],
+            bullets:['Use Stereo-Linked MIX 1–2 set to PRE-FADER instead of mirroring FOH.','Lets you boost quiet room mics & drums independently.'],
+            tip:'Mix your stream on closed-back headphones.',
+            svg: svgFrame('STEP 1 · Broadcast Bus', 'MIX 1/2 PRE', `<rect x="65" y="80" width="240" height="145" rx="12" fill="#1e293b" stroke="#475569"/><text x="185" y="152" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">MTX (Mirrors Room)</text><rect x="365" y="80" width="250" height="145" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><text x="490" y="152" text-anchor="middle" fill="#d1fae5" font-size="13" font-weight="800">MIX 1/2 PRE (Best)</text>`) },
+          { id:`st_${state.wfStreamMode}_2`, title:'2. Physical Wiring', time:'3 min', diff:'Easy', path:isObs?'REAR > USB TO HOST':'REAR > OMNI OUT 5–6', badges:[isObs?'USB-B':'Analog XLR'],
+            bullets:[isObs?'Plug USB-B from rear USB TO HOST into OBS streaming laptop.':'Connect balanced XLRs from OMNI OUT 5–6 into interface/camera (use -20dB pad for mic inputs!).'],
+            tip:'Select DM3 Ch 17–18 in OBS Audio Settings.',
+            svg: svgFrame('STEP 2 · Stream Wiring', isObs?'USB-B':'OMNI OUT 5–6', `<rect x="60" y="92" width="200" height="120" rx="12" fill="url(#dm3Chassis)" stroke="#475569"/><text x="160" y="157" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12">${isObs?'USB TO HOST':'OMNI OUT 5–6'}</text><path d="M260 152 L420 152" stroke="#10b981" stroke-width="5" class="flow-line"/><rect x="420" y="92" width="200" height="120" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/><text x="520" y="157" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${isObs?'OBS / Laptop':'Camera / Phone'}</text>`) },
+          { id:`st_${state.wfStreamMode}_3`, title:'3. Stereo-Link & Pre-Fader Sends', time:'2 min', diff:'Medium', path:'MIX 1/2 > LINK > PRE', badges:['Linked L/R','PRE'],
+            bullets:['Link MIX 1 and MIX 2 so pan and level stay locked.','Set channel sends to PRE so FOH moves don\'t affect the stream.'],
+            tip:'Mute room mic during quiet speaking.',
+            svg: svgFrame('STEP 3 · Stereo Link', 'ALL CH: PRE', `<rect x="160" y="90" width="360" height="125" rx="12" fill="url(#scrGrad)" stroke="#10b981" stroke-width="2"/><text x="340" y="158" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="16" font-weight="800">MIX 1 / 2 LINKED · PRE</text>`) },
+          { id:`st_${state.wfStreamMode}_4`, title:'4. Sends-on-Fader Balance', time:'4 min', diff:'Medium', path:'SENDS ON FADER > MIX 1/2', badges:['Boost Vox','Room Ambience'],
+            bullets:['Push vocals, keys, and acoustic guitar slightly hotter for phone speakers.','Blend in a soft room/crowd mic for energy.'],
+            tip:'Use the interactive balance toggle above.',
+            svg: svgFrame('STEP 4 · Stream Balance', 'ONLINE MIX', `${[['Vox',115,'#6366f1'],['Drums',85,'#ef4444'],['Gtr',72,'#f59e0b'],['Keys',78,'#06b6d4'],['Room',46,'#10b981']].map((b,i)=>`<rect x="${90+i*108}" y="${220-b[1]}" width="38" height="${b[1]}" rx="5" fill="${b[2]}"/><text x="${109+i*108}" y="242" text-anchor="middle" fill="#cbd5e1" font-size="11">${b[0]}</text>`).join('')}`) },
+          { id:`st_${state.wfStreamMode}_5`, title:'5. Bus Comp & -14 LUFS Target', time:'3 min', diff:'Medium', path:'MIX 1/2 > COMP + LIMIT', badges:['-14 LUFS','Limit -1 dB'],
+            bullets:['Apply gentle 2.5:1 bus compression (2–4 dB GR).','Set peak limiter at -1 dBTP to prevent online distortion.'],
+            tip:'Target -14 LUFS for YouTube, Twitch, and Facebook Live.',
+            svg: svgFrame('STEP 5 · Master Loudness', '-14 LUFS', `<rect x="130" y="96" width="420" height="106" rx="12" fill="#065f46" stroke="#34d399" stroke-width="2"/><text x="340" y="156" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono" font-size="22" font-weight="800">COMP 2.5:1 → -14 LUFS</text>`) },
+          { id:`st_${state.wfStreamMode}_6`, title:'6. Lip-Sync Delay Check', time:'3 min', diff:'Easy', path:'OBS > Sync Offset (30–150ms)', badges:['30/60fps','Test Stream'],
+            bullets:['Add 30–150 ms audio delay in OBS or DM3 output delay if audio is ahead of video.','Run a 30-second unlisted test stream.'],
+            tip:'Use the Lip-Sync Delay calculator above.',
+            svg: svgFrame('STEP 6 · Audio/Video Sync', 'OFFSET ALIGN', `<circle cx="340" cy="148" r="52" fill="#065f46" stroke="#34d399" stroke-width="3"/><text x="340" y="153" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">SYNC OK</text>`) },
+        ];
+      }
+      if (cat === 'micfx') {
+        const mp = MIC_PRESETS[state.wfMicPreset];
+        return [
+          { id:'mx_1', title:'1. Mic Hookup & +48V', time:'2 min', diff:'Easy', path:'CH 1–4 XLR > +48V', badges:[mp.hpf+' HPF'], bullets:['Dynamic mics need NO +48V; condensers DO need +48V.','Engage HPF at ' + mp.hpf + '.'], tip:'Mute before toggling +48V.', svg: svgFrame('STEP 1 · Mic & +48V', mp.name, `<text x="340" y="152" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="18" font-weight="800">HPF: ${mp.hpf} · +48V COND ONLY</text>`) },
+          { id:'mx_2', title:'2. Dial Clean Dry Tone', time:'3 min', diff:'Easy', path:'EQ / DYN', badges:[mp.comp], bullets:['Cut muddy 250–350 Hz, add gentle 3–5 kHz presence.',`Apply ${mp.comp}.`], tip:'Clean dry tone always comes first.', svg: svgFrame('STEP 2 · Dry Channel', mp.comp, `<text x="340" y="152" text-anchor="middle" fill="#a5b4fc" font-family="JetBrains Mono" font-size="18" font-weight="800">${mp.comp}</text>`) },
+          { id:'mx_3', title:'3. Load FX1 & FX2 (100% WET)', time:'2 min', diff:'Easy', path:'FX1 / FX2 > 100% WET', badges:[mp.fx1,mp.fx2], bullets:[`FX1: ${mp.fx1}`,`FX2: ${mp.fx2}`], tip:'Set Wet=100% inside both FX racks.', svg: svgFrame('STEP 3 · FX Racks', '100% WET', `<text x="340" y="138" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">FX1: ${esc(mp.fx1)}</text><text x="340" y="170" text-anchor="middle" fill="#fde047" font-size="14" font-weight="700">FX2: ${esc(mp.fx2)}</text>`) },
+          { id:'mx_4', title:'4. POST-Fader FX Sends', time:'2 min', diff:'Easy', path:'SENDS ON FADER > FX > POST', badges:['POST-Fader',mp.send], bullets:['Always set FX sends to POST-FADER so pulling down the mic stops the reverb tail.'], tip:'Test with the simulator above.', svg: svgFrame('STEP 4 · POST-Fader Send', mp.send, `<text x="340" y="152" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="22" font-weight="800">FX SEND: POST</text>`) },
+          { id:'mx_5', title:'5. FX Returns & Anti-Loop Guard', time:'2 min', diff:'Easy', path:'FX/MON > FX RTN 1–2', badges:['NO LOOP!'], bullets:['Raise FX1/FX2 returns to -6 to -10 dB.','NEVER send an FX Return back into an FX Send!'], tip:'Roll off lows below 180 Hz on FX Return EQ.', svg: svgFrame('STEP 5 · Anti-Loop Guard', 'SAFETY', `<text x="340" y="152" text-anchor="middle" fill="#fca5a5" font-size="15" font-weight="800">✕ NEVER SEND FX RTN → FX SEND</text>`) },
+          { id:'mx_6', title:'6. Lead vs Backing & Tap Tempo', time:'2 min', diff:'Easy', path:'UDK > TAP TEMPO', badges:['25ms Pre-Delay'], bullets:['Keep Lead Vox drier than Backing Vox.','Match delay to song BPM using Toolkit Tap Tempo.'], tip:'Bypass FX for speaking.', svg: svgFrame('STEP 6 · Depth & Tempo', '1/8D SYNC', `<circle cx="230" cy="148" r="44" fill="#4f46e5"/><text x="230" y="153" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">LEAD</text><circle cx="430" cy="148" r="56" fill="#1e293b" stroke="#818cf8" stroke-dasharray="6 4"/><text x="430" y="153" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">BGV</text>`) },
+        ];
+      }
+      const ip = INST_PRESETS[state.wfInst];
+      return [
+        { id:`ix_${state.wfInst}_1`, title:'1. Input & DI Box', time:'2 min', diff:'Easy', path:ip.input, badges:['DI Box','GND LIFT'], bullets:[ip.input,'Use -20dB PAD on hot sources and GND LIFT for hum.'], tip:ip.tip, svg:svgFrame(`STEP 1 · ${ip.name}`,'HOOKUP',`<text x="340" y="152" text-anchor="middle" fill="#fcd34d" font-size="15" font-weight="700">${esc(ip.input)}</text>`) },
+        { id:`ix_${state.wfInst}_2`, title:'2. Stereo Link & Pan', time:'2 min', diff:'Easy', path:'CH LINK > ODD/EVEN', badges:[ip.pan], bullets:[`Suggested pan: ${ip.pan}`], tip:'Keep Bass & Kick dead-center.', svg:svgFrame('STEP 2 · Panning',ip.pan,`<text x="340" y="152" text-anchor="middle" fill="#67e8f9" font-family="JetBrains Mono" font-size="18" font-weight="800">${esc(ip.pan)}</text>`) },
+        { id:`ix_${state.wfInst}_3`, title:'3. EQ & HPF Curve', time:'2 min', diff:'Easy', path:'CH > PEQ', badges:[`HPF ${ip.hpf}Hz`], bullets:[`HPF ${ip.hpf} Hz · Low ${ip.low} dB · Mid ${ip.mid} dB · High +${ip.high} dB`], tip:ip.tip, svg:svgFrame('STEP 3 · EQ Target',`${ip.hpf} Hz HPF`,`<path d="M80 215 Q140 150 220 ${150-ip.low*8} T360 ${150-ip.mid*8} T540 ${150-ip.high*8}" fill="none" stroke="var(--brand-400)" stroke-width="5"/>`) },
+        { id:`ix_${state.wfInst}_4`, title:'4. Compression', time:'2 min', diff:'Easy', path:'CH > COMP', badges:[ip.comp], bullets:[`Target: ${ip.comp}`], tip:'Preserve transient punch.', svg:svgFrame('STEP 4 · Comp Target',ip.comp,`<text x="340" y="152" text-anchor="middle" fill="#a5b4fc" font-family="JetBrains Mono" font-size="16" font-weight="800">${esc(ip.comp)}</text>`) },
+        { id:`ix_${state.wfInst}_5`, title:'5. FX1 & FX2 Sends', time:'2 min', diff:'Easy', path:'SOF > FX1/FX2', badges:[ip.fx1,ip.fx2], bullets:[`FX1: ${ip.fx1}`,`FX2: ${ip.fx2}`], tip:'Shared parallel sends keep tone clear.', svg:svgFrame('STEP 5 · FX Sends','PARALLEL',`<text x="340" y="138" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">${esc(ip.fx1)}</text><text x="340" y="168" text-anchor="middle" fill="#fde047" font-size="14" font-weight="700">${esc(ip.fx2)}</text>`) },
+        { id:`ix_${state.wfInst}_6`, title:'6. Mix Slot & Mono Check', time:'2 min', diff:'Easy', path:'STEREO L/R', badges:['Mono Safe'], bullets:['Keep 1–4 kHz clear for the lead vocal.'], tip:'Copy preset settings above.', svg:svgFrame('STEP 6 · Stage Slot','BALANCE',`<text x="340" y="152" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="700">Clear Headroom &amp; Mono Compatible</text>`) },
+      ];
+    }
+
+    function setWfCat(c) { state.wfCat = c; saveState(); renderWorkflows(); }
+    function toggleFlowAnim() { state.flowAnim = !state.flowAnim; document.body.classList.toggle('animate-flow', state.flowAnim); saveState(); renderWorkflows(); }
+    function toggleWfStep(id) { state.wfChecked[id] = !state.wfChecked[id]; saveState(); renderWorkflows(); }
+    function saveWfNote(id, val) { if (val.trim()) state.wfNotes[id] = val; else delete state.wfNotes[id]; saveState(); }
+    function toggleWfViewMode(id, mode) { state.wfViewMode[id] = mode; saveState(); renderWorkflows(); }
+    function deleteWfPhoto(id) { delete state.wfPhotos[id]; state.wfViewMode[id] = 'svg'; saveState(); renderWorkflows(); showToast('Photo removed'); }
+    function uploadWfPhoto(id, input) {
+      const file = input.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800, scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.wfPhotos[id] = canvas.toDataURL('image/jpeg', 0.72);
+          state.wfViewMode[id] = 'photo';
+          if (saveState()) showToast('Photo saved locally!', 'success');
+          renderWorkflows();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    let zoomScale = 1;
+    function openZoomDiagram(id, title, isPhoto) {
+      document.getElementById('zoomTitle').textContent = title;
+      const wrap = document.getElementById('zoomContent');
+      if (isPhoto && state.wfPhotos[id]) wrap.innerHTML = `<img src="${state.wfPhotos[id]}" alt="${esc(title)}" class="w-full h-auto rounded-xl border border-slate-700" />`;
+      else { const step = getWorkflowSteps().find(s => s.id === id); wrap.innerHTML = step ? step.svg : ''; }
+      zoomScale = 1; wrap.style.transform = 'scale(1)'; openModal('zoomModal');
+    }
+    function zoomDelta(d) { zoomScale = Math.max(0.75, Math.min(2.5, zoomScale + d)); document.getElementById('zoomContent').style.transform = `scale(${zoomScale})`; }
+    function zoomReset() { zoomScale = 1; document.getElementById('zoomContent').style.transform = 'scale(1)'; }
+
+    function renderWfInteractiveTool() {
+      const box = document.getElementById('wfInteractiveTool');
+      if (state.wfCat === 'rec') {
+        box.innerHTML = `<div class="surface-card rounded-2xl border p-3.5 space-y-2">
+          <div class="flex justify-between flex-wrap gap-2"><span class="text-xs font-extrabold"><i class="fa-solid fa-hard-drive text-cyan-400 mr-1.5"></i>Recording Storage &amp; Time Estimator</span><span id="recEstOut" class="text-xs font-mono font-bold text-emerald-400"></span></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <select id="recDisk" onchange="calcRecEst()" class="px-2 py-1.5 rounded-lg surface-subtle border font-mono"><option value="8">8 GB</option><option value="16">16 GB</option><option value="32" selected>32 GB</option><option value="64">64 GB</option></select>
+            <select id="recRate" onchange="calcRecEst()" class="px-2 py-1.5 rounded-lg surface-subtle border font-mono"><option value="48000" selected>48 kHz</option><option value="96000">96 kHz</option></select>
+            <select id="recBit" onchange="calcRecEst()" class="px-2 py-1.5 rounded-lg surface-subtle border font-mono"><option value="24" selected>24-bit</option><option value="16">16-bit</option></select>
+            <select id="recCh" onchange="calcRecEst()" class="px-2 py-1.5 rounded-lg surface-subtle border font-mono"><option value="2" selected>2-Trk Stereo</option><option value="16">16-Ch Dante</option><option value="18">18-Ch USB</option></select>
+          </div>
+          <div id="recFatWarn" class="text-[11px] text-amber-400"></div>
+        </div>`;
+        setTimeout(calcRecEst, 0);
+      } else if (state.wfCat === 'stream') {
+        box.innerHTML = `<div class="surface-card rounded-2xl border p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-1.5"><span class="text-xs font-extrabold">Room vs. Stream Balance</span><div id="balBars" class="space-y-1 text-[11px] font-mono"></div></div>
+          <div class="space-y-1.5 md:border-l border-token md:pl-3"><div class="flex justify-between"><span class="text-xs font-extrabold">Lip-Sync Delay</span><span id="syncMsLbl" class="font-mono text-xs text-brand-400">80 ms</span></div><input type="range" min="0" max="300" value="80" oninput="calcSyncFrames(this.value)" class="w-full accent-brand-600"/><div id="syncFramesOut" class="text-[11px] font-mono text-muted"></div></div>
+        </div>`;
+        setTimeout(() => {
+          document.getElementById('balBars').innerHTML = [['Lead Vox',92],['Drums',76],['Keys',75],['Room',45]].map(([n,v])=>`<div class="flex items-center gap-2"><span class="w-16 text-soft">${n}</span><div class="flex-1 h-2 rounded-full bg-slate-800"><div class="h-full bg-emerald-400 rounded-full" style="width:${v}%"></div></div><span>${v}%</span></div>`).join('');
+          calcSyncFrames(80);
+        }, 0);
+      } else if (state.wfCat === 'micfx') {
+        box.innerHTML = `<div class="surface-card rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold">FX Send Quick Preview</span><button onclick="previewDelayPulse()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold"><i class="fa-solid fa-headphones mr-1.5"></i>Hear 1/8D Delay Pulse</button></div>`;
+      } else {
+        const ip = INST_PRESETS[state.wfInst];
+        box.innerHTML = `<div class="surface-card rounded-2xl border p-3.5 space-y-2"><div class="flex flex-wrap gap-1.5">${Object.entries(INST_PRESETS).map(([k,v])=>`<button onclick="state.wfInst='${k}';saveState();renderWorkflows()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.wfInst===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}"><i class="fa-solid ${v.icon} mr-1"></i>${v.name}</button>`).join('')}</div><button onclick="copyText('${ip.name} | HPF ${ip.hpf}Hz | ${ip.comp} | ${ip.fx1} | ${ip.fx2}','Preset copied!')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold">Copy ${ip.name} Preset</button></div>`;
+      }
+    }
+    function calcRecEst() {
+      const gb = +document.getElementById('recDisk').value, sr = +document.getElementById('recRate').value, bits = +document.getElementById('recBit').value, ch = +document.getElementById('recCh').value;
+      const gph = (sr * (bits / 8) * ch * 3600) / 1e9;
+      document.getElementById('recEstOut').textContent = `${gph.toFixed(2)} GB/hr · ~${(gb/gph).toFixed(1)} hrs`;
+      document.getElementById('recFatWarn').textContent = ch === 2 ? `FAT32 4 GB single-file limit ≈ ${(4/gph).toFixed(1)} hrs per continuous WAV.` : '';
+    }
+    function calcSyncFrames(ms) {
+      document.getElementById('syncMsLbl').textContent = `${ms} ms`;
+      document.getElementById('syncFramesOut').textContent = `≈ ${(ms/33.33).toFixed(1)} fr @ 30fps · ${(ms/16.67).toFixed(1)} fr @ 60fps`;
+    }
+
+    function renderWorkflows() {
+      const cats = [{id:'rec',lbl:'Live Recording',icon:'fa-record-vinyl'},{id:'stream',lbl:'Livestream',icon:'fa-tower-broadcast'},{id:'micfx',lbl:'Mic Effects',icon:'fa-microphone-lines'},{id:'instfx',lbl:'Instrument FX',icon:'fa-guitar'}];
+      document.getElementById('wfCategoryGrid').innerHTML = cats.map(c => `<button onclick="setWfCat('${c.id}')" class="p-3 rounded-2xl border text-left flex items-center gap-2.5 ${state.wfCat===c.id?'bg-brand-600 text-white border-brand-500 shadow-lg':'surface-card'}"><i class="fa-solid ${c.icon} text-lg"></i><div class="text-xs font-extrabold truncate">${c.lbl}</div></button>`).join('');
+      const subBar = document.getElementById('wfSubModeBar');
+      if (state.wfCat === 'rec') subBar.innerHTML = [['usba','USB Stick'],['usbb','USB-B 18×18'],['dante','Dante DVS']].map(([k,l])=>`<button onclick="state.wfRecMode='${k}';saveState();renderWorkflows()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.wfRecMode===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${l}</button>`).join('');
+      else if (state.wfCat === 'stream') subBar.innerHTML = [['obs','OBS / USB-B'],['cam','Camera / OMNI']].map(([k,l])=>`<button onclick="state.wfStreamMode='${k}';saveState();renderWorkflows()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.wfStreamMode===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${l}</button>`).join('');
+      else if (state.wfCat === 'micfx') subBar.innerHTML = [['worship','Worship'],['pop','Pop / Rock'],['speech','Speech']].map(([k,l])=>`<button onclick="state.wfMicPreset='${k}';saveState();renderWorkflows()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.wfMicPreset===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${l}</button>`).join('');
+      else subBar.innerHTML = `<span class="text-[11px] font-mono text-soft">6 Instrument Presets</span>`;
+      document.getElementById('btnFlowAnim').className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1.5 ' + (state.flowAnim?'bg-emerald-500/20 border-emerald-500/60 text-emerald-300':'surface-subtle text-soft');
+      renderWfInteractiveTool();
+      const steps = getWorkflowSteps();
+      const done = steps.filter(s => state.wfChecked[s.id]).length;
+      const pct = Math.round((done / steps.length) * 100);
+      document.getElementById('wfProgressPct').textContent = `${done}/${steps.length} · ${pct}%`;
+      document.getElementById('wfProgressBar').style.width = `${pct}%`;
+      document.getElementById('wfStepsContainer').innerHTML = steps.map(s => {
+        const checked = !!state.wfChecked[s.id], hasPhoto = !!state.wfPhotos[s.id], showPhoto = hasPhoto && state.wfViewMode[s.id] === 'photo';
+        return `<article class="workflow-step-card surface-card rounded-2xl border overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-token flex justify-between items-center gap-2">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" ${checked?'checked':''} onchange="toggleWfStep('${s.id}')" class="w-4 h-4 accent-emerald-500"/><span class="text-xs sm:text-sm font-extrabold ${checked?'line-through text-soft':''}">${esc(s.title)}</span></label>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded surface-subtle border">${s.time}</span>
+          </div>
+          <div class="p-3 sm:p-4 space-y-2.5">
+            ${showPhoto ? `<img src="${state.wfPhotos[s.id]}" alt="${esc(s.title)}" class="w-full max-h-[280px] object-contain rounded-xl bg-slate-950 border border-slate-800" />` : s.svg}
+            <div class="flex flex-wrap justify-between gap-2 no-print">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="openZoomDiagram('${s.id}','${esc(s.title)}',${showPhoto})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold surface-subtle border">Zoom</button>
+                <label class="px-2.5 py-1 rounded-lg text-[11px] font-bold surface-subtle border cursor-pointer">${hasPhoto?'Replace Photo':'Add My Photo'}<input type="file" accept="image/*" class="hidden" onchange="uploadWfPhoto('${s.id}', this)" /></label>
+                ${hasPhoto?`<button onclick="toggleWfViewMode('${s.id}','${showPhoto?'svg':'photo'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-600/20 text-brand-300 border border-brand-500/40">${showPhoto?'Show SVG':'Show Photo'}</button><button onclick="deleteWfPhoto('${s.id}')" class="px-2 py-1 rounded-lg text-[11px] text-rose-400 surface-subtle border"><i class="fa-solid fa-trash"></i></button>`:''}
+              </div>
+              <span class="text-[10px] font-mono font-bold px-2 py-1 rounded bg-slate-900 text-cyan-300 border border-slate-700">${esc(s.path)}</span>
+            </div>
+            <ul class="text-xs text-muted space-y-1 list-disc pl-4">${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>
+            <input type="text" value="${esc(state.wfNotes[s.id]||'')}" oninput="saveWfNote('${s.id}',this.value)" placeholder="My Rig Note..." class="w-full px-3 py-1.5 text-xs rounded-xl surface-subtle border" />
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // ==================== TAB 3: STEPS (25 Steps, Accordion + Wizard) ====================
+    const PHASES = [
+      { id:'p1', title:'Phase 1 — Power & Safety', steps:[{id:'s1',t:'Place DM3 on flat surface; keep side/rear vents clear.',tags:['all','live','worship','corp','rec']},{id:'s2',t:'Connect included PA-L500 DC 24V adapter with power switch OFF.',tags:['all','live','worship','corp','rec']},{id:'s3',t:'Confirm model (DM3 Dante vs DM3S) and check 9-inch touchscreen.',tags:['all','live','worship','corp','rec']}]},
+      { id:'p2', title:'Phase 2 — Firmware V3.10 & Init', steps:[{id:'s4',t:'Match DM3 Console Firmware (V3.10) and DM3 Editor major versions.',tags:['all','live','worship','corp','rec']},{id:'s5',t:'Set Word Clock to 48 kHz (standard) or 96 kHz to match DAW/stageboxes.',tags:['all','rec','live','worship']},{id:'s6',danteOnly:true,t:'Verify Dante Primary port link when updating Dante firmware.',tags:['all','live','worship']},{id:'s7',t:'Power on console FIRST, amplifiers/powered speakers LAST.',tags:['all','live','worship','corp','rec']}]},
+      { id:'p3', title:'Phase 3 — Physical Connections', steps:[{id:'s8',t:'Patch mics/DIs to XLR Inputs 1–12; keyboards/guitars to Combi 13–16.',tags:['all','live','worship','corp','rec']},{id:'s9',t:'Connect Main PA to OMNI OUT 7–8 (Stereo L/R) & wedges/IEMs to OMNI OUT 1–6.',tags:['all','live','worship','corp']},{id:'s10',t:'Plug dedicated 5 GHz Wi-Fi router into NETWORK port (NOT Dante!).',tags:['all','live','worship','corp']},{id:'s11',t:'Turn PHONES knob to 0 before inserting 1/4" TRS headphones.',tags:['all','live','worship','corp','rec']}]},
+      { id:'p4', title:'Phase 4 — Gain, EQ & Automixer', steps:[{id:'s12',t:'Enable +48V phantom power ONLY for condenser mics & active DIs.',tags:['all','live','worship','corp','rec']},{id:'s13',t:'Trim HA Gain so average peaks sit cleanly around -18 dBFS nominal.',tags:['all','live','worship','corp','rec']},{id:'s14',t:'Apply HPF (80–120 Hz on vocals/speech) and QuickPro presets.',tags:['all','live','worship','corp']},{id:'s15',t:'Enable Automixer on CH 1–8 for panels, sermons & corporate speech.',tags:['all','worship','corp']}]},
+      { id:'p5', title:'Phase 5 — Monitors & FX', steps:[{id:'s16',t:'Use SENDS ON FADER with PRE-Fader for MIX 1–6 wedges/IEMs.',tags:['all','live','worship']},{id:'s17',t:'Load FX1 (Reverb) & FX2 (Delay) at 100% WET with POST-Fader sends.',tags:['all','live','worship']},{id:'s18',t:'Never route FX Returns back into FX Sends (prevents howling loops).',tags:['all','live','worship']},{id:'s19',t:'Assign DCAs & Recall Safe on critical mics before showtime.',tags:['all','live','worship','corp']}]},
+      { id:'p6', title:'Phase 6 — Recording, Stream & Backup', steps:[{id:'s20',t:'Format USB-A drive FAT32 inside DM3 SAVE screen for 2-track WAV.',tags:['all','rec','live','worship']},{id:'s21',t:'Run a 15-second test recording & press STOP before removing USB.',tags:['all','rec','live','worship']},{id:'s22',t:'Use Stereo-Linked MIX 1/2 PRE for independent livestream audio.',tags:['all','rec','worship','corp']},{id:'s23',t:'Connect iPad StageMix / Musician MonitorMix over 5 GHz Wi-Fi.',tags:['all','live','worship']},{id:'s24',t:'Save final show Scene to BOTH internal memory and USB flash drive.',tags:['all','live','worship','corp','rec']},{id:'s25',danteOnly:true,t:'Run Dante Auto Setup for Tio1608-D / D2 stagebox detection.',tags:['all','live','worship']}]},
+    ];
+    function getVisSteps() {
+      const q = (document.getElementById('stepSearch')?.value || '').toLowerCase();
+      const out = [];
+      PHASES.forEach(p => p.steps.forEach(s => {
+        if (state.model === 'DM3S' && s.danteOnly) return;
+        if (state.scenario !== 'all' && !s.tags.includes(state.scenario)) return;
+        if (q && !(s.t.toLowerCase().includes(q) || (state.notes[s.id]||'').toLowerCase().includes(q))) return;
+        out.push({ ...s, phaseTitle: p.title, pid: p.id });
+      }));
+      return out;
+    }
+    function toggleWizard() { state.wizardMode = !state.wizardMode; state.wizardIdx = 0; saveState(); renderSteps(); }
+    function toggleChk(id) { state.checked[id] = !state.checked[id]; saveState(); updateProgressPill(); renderSteps(); }
+    function saveStepNote(id, v) { if (v.trim()) state.notes[id] = v; else delete state.notes[id]; saveState(); }
+    function wizStep(d) { const l = getVisSteps(); state.wizardIdx = Math.max(0, Math.min(l.length-1, state.wizardIdx+d)); saveState(); renderSteps(); }
+    function renderSteps() {
+      document.getElementById('btnWizard').className = 'px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ' + (state.wizardMode?'bg-brand-600 text-white border-brand-600':'surface-subtle');
+      document.getElementById('scenarioPills').innerHTML = [['all','All'],['live','Live Band'],['worship','Worship'],['corp','Corporate'],['rec','Rec / Stream']].map(([k,l])=>`<button onclick="state.scenario='${k}';state.wizardIdx=0;saveState();renderSteps()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.scenario===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${l}</button>`).join('');
+      const list = getVisSteps();
+      const wrap = document.getElementById('stepsWrap');
+      if (state.wizardMode && list.length) {
+        if (state.wizardIdx >= list.length) state.wizardIdx = list.length - 1;
+        const s = list[state.wizardIdx];
+        wrap.innerHTML = `<div class="surface-card rounded-2xl border p-5 space-y-4"><div class="flex justify-between text-[11px] font-mono text-soft"><span>${s.phaseTitle}</span><span>${state.wizardIdx+1}/${list.length}</span></div><p class="text-base font-bold">${esc(s.t)}</p><input type="text" value="${esc(state.notes[s.id]||'')}" oninput="saveStepNote('${s.id}',this.value)" placeholder="Personal note..." class="w-full px-3 py-2 text-xs rounded-xl surface-subtle border"/><div class="flex justify-between gap-2"><button onclick="wizStep(-1)" class="px-3 py-2 rounded-xl text-xs font-bold surface-subtle border">Prev</button><button onclick="state.checked['${s.id}']=true;updateProgressPill();wizStep(1)" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Complete &amp; Next</button><button onclick="wizStep(1)" class="px-3 py-2 rounded-xl text-xs font-bold surface-subtle border">Next</button></div></div>`;
+        return;
+      }
+      wrap.innerHTML = PHASES.map(p => {
+        const ps = list.filter(s => s.pid === p.id); if (!ps.length) return '';
+        const open = !!state.openPhases[p.id];
+        return `<div class="surface-card rounded-2xl border overflow-hidden"><button onclick="state.openPhases['${p.id}']=!state.openPhases['${p.id}'];saveState();renderSteps()" class="w-full px-4 py-3 flex justify-between items-center text-left font-bold text-xs sm:text-sm"><span>${p.title}</span><i class="fa-solid fa-chevron-down text-xs text-soft ${open?'rotate-180':''}"></i></button>${open?`<div class="border-t border-token divide-y border-token">${ps.map(s=>`<div class="px-4 py-2.5 flex items-start gap-2.5"><input type="checkbox" ${state.checked[s.id]?'checked':''} onchange="toggleChk('${s.id}')" class="mt-0.5 w-4 h-4 accent-brand-600"/><div class="flex-1"><p class="text-xs ${state.checked[s.id]?'line-through text-soft':''}">${esc(s.t)}</p></div></div>`).join('')}</div>`:''}</div>`;
+      }).join('');
+    }
+
+    // ==================== TAB 4: I/O MAP ====================
+    const IO_INFO = {
+      in1_12:{v:'rear',name:'INPUT 1–12 (XLR)',spec:'12× Balanced Mic/Line · +48V',tip:'Use XLR balanced cables (Pin 1 GND, 2 Hot, 3 Cold).'},
+      in13_16:{v:'rear',name:'INPUT 13–16 (Combi)',spec:'4× XLR / 1/4" TRS Combo',tip:'Great for stereo keyboards or guitar modelers.'},
+      omni1_6:{v:'rear',name:'OMNI OUT 1–6',spec:'Default: MIX 1–6',tip:'Connect wedges, IEMs, or stream outputs.'},
+      omni7_8:{v:'rear',name:'OMNI OUT 7–8',spec:'Default: STEREO L/R',tip:'Main FOH PA feed. Amps ON last!'},
+      network:{v:'rear',name:'NETWORK (RJ-45)',spec:'Control LAN (SCP 49280 / OSC 49900)',tip:'Plug your 5 GHz Wi-Fi router or bridge laptop here.'},
+      usbb:{v:'rear',name:'USB TO HOST (USB-B)',spec:'18×18 Audio + MIDI',tip:'Connect to DAW / OBS laptop.'},
+      dante:{v:'rear',danteOnly:true,name:'DANTE PRI / SEC',spec:'2× etherCON · 16×16',tip:'Tio1608-D/D2 stageboxes & DVS multitrack.'},
+      screen:{v:'front',name:'9" Multi-Touch Screen',spec:'Capacitive LCD',tip:'EQ, Dynamics, Patch, Recorder & Setup.'},
+      usba:{v:'front',name:'USB-A Front Port',spec:'FAT32 (≤32GB)',tip:'2-track WAV recording, Scenes & Firmware.'},
+      phones:{v:'front',name:'PHONES 1/4" Jack',spec:'Cue Monitor Out',tip:'Turn knob to 0 before plugging in.'},
+      faders:{v:'top',name:'8 + 1 Motorized Faders',spec:'100mm · 1024-step',tip:'Switches cleanly with Sends on Fader.'},
+      udk:{v:'top',name:'6 User Defined Keys',spec:'Custom Soft Keys',tip:'Assign Tap Tempo, Mute Groups, or Scene Recall.'},
+    };
+    function setIoView(v) { state.ioView = v; state.selectedIo = v==='rear'?'in1_12':v==='front'?'screen':'faders'; saveState(); renderIoMap(); }
+    function pickIo(id) { if (state.model==='DM3S' && IO_INFO[id]?.danteOnly) return; state.selectedIo = id; saveState(); renderIoMap(); }
+    function renderIoMap() {
+      const v = state.ioView, isS = state.model === 'DM3S';
+      ['Rear','Front','Top'].forEach(k => document.getElementById('btnIo'+k).className = 'px-3 py-1.5 rounded-lg ' + (v===k.toLowerCase()?'bg-brand-600 text-white':'text-soft'));
+      document.getElementById('ioChassisLabel').textContent = `YAMAHA ${isS?'DM3 STANDARD':'DM3 DANTE'} · ${v.toUpperCase()} PANEL`;
+      const a = id => state.selectedIo===id?'active':'';
+      document.getElementById('ioSvgWrap').innerHTML = v==='rear'
+        ? `<svg viewBox="0 0 680 180" class="w-full min-w-[520px] h-auto rounded-xl bg-slate-950 border border-slate-800">
+            <g class="io-hotspot ${a('in1_12')}" onclick="pickIo('in1_12')"><rect x="18" y="20" width="210" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/><text x="123" y="60" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11" font-weight="700">IN 1–12 XLR</text></g>
+            <g class="io-hotspot ${a('in13_16')}" onclick="pickIo('in13_16')"><rect x="238" y="20" width="120" height="72" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="298" y="60" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="10" font-weight="700">IN 13–16 COMBI</text></g>
+            <g class="io-hotspot ${a('omni1_6')}" onclick="pickIo('omni1_6')"><rect x="368" y="20" width="160" height="72" rx="8" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/><text x="448" y="60" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono" font-size="10" font-weight="700">OMNI OUT 1–6</text></g>
+            <g class="io-hotspot ${a('omni7_8')}" onclick="pickIo('omni7_8')"><rect x="538" y="20" width="124" height="72" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/><text x="600" y="60" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10" font-weight="700">OUT 7–8 (ST)</text></g>
+            <g class="io-hotspot ${a('network')}" onclick="pickIo('network')"><rect x="18" y="106" width="180" height="54" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/><text x="108" y="137" text-anchor="middle" fill="#86efac" font-family="JetBrains Mono" font-size="11" font-weight="700">NETWORK RJ-45</text></g>
+            <g class="io-hotspot ${a('usbb')}" onclick="pickIo('usbb')"><rect x="210" y="106" width="180" height="54" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/><text x="300" y="137" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono" font-size="11" font-weight="700">USB TO HOST (B)</text></g>
+            <g class="io-hotspot ${a('dante')} ${isS?'io-disabled':''}" onclick="pickIo('dante')"><rect x="402" y="106" width="260" height="54" rx="8" fill="#1e293b" stroke="${isS?'#475569':'#f43f5e'}" stroke-dasharray="${isS?'5 4':'0'}" stroke-width="1.5"/><text x="532" y="137" text-anchor="middle" fill="${isS?'#64748b':'#fda4af'}" font-family="JetBrains Mono" font-size="10.5" font-weight="700">${isS?'DANTE (N/A on DM3S)':'DANTE PRI / SEC'}</text></g>
+          </svg>`
+        : v==='front'
+        ? `<svg viewBox="0 0 680 160" class="w-full min-w-[520px] h-auto rounded-xl bg-slate-950 border border-slate-800"><g class="io-hotspot ${a('screen')}" onclick="pickIo('screen')"><rect x="24" y="24" width="380" height="112" rx="10" fill="#1e293b" stroke="#6366f1" stroke-width="2"/><text x="214" y="84" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">9" Multi-Touch Screen</text></g><g class="io-hotspot ${a('usba')}" onclick="pickIo('usba')"><rect x="424" y="24" width="110" height="112" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><text x="479" y="84" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="11" font-weight="700">USB-A</text></g><g class="io-hotspot ${a('phones')}" onclick="pickIo('phones')"><rect x="550" y="24" width="106" height="112" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="603" y="84" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono" font-size="11" font-weight="700">PHONES</text></g></svg>`
+        : `<svg viewBox="0 0 680 160" class="w-full min-w-[520px] h-auto rounded-xl bg-slate-950 border border-slate-800"><g class="io-hotspot ${a('faders')}" onclick="pickIo('faders')"><rect x="24" y="24" width="420" height="112" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/><text x="234" y="84" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="12" font-weight="700">8 + 1 MOTORIZED FADERS</text></g><g class="io-hotspot ${a('udk')}" onclick="pickIo('udk')"><rect x="464" y="24" width="192" height="112" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/><text x="560" y="84" text-anchor="middle" fill="#fcd34d" font-family="JetBrains Mono" font-size="11" font-weight="700">6 USER DEFINED KEYS</text></g></svg>`;
+      const info = IO_INFO[state.selectedIo] || IO_INFO.in1_12;
+      document.getElementById('ioInspectorCard').innerHTML = `<div class="flex justify-between items-center mb-1"><h3 class="font-extrabold text-sm">${info.name}</h3><span class="text-[10px] font-mono px-2 py-0.5 rounded bg-brand-600/20 text-brand-400">${info.spec}</span></div><p class="text-xs text-muted">${info.tip}</p>`;
+    }
+
+    // ==================== TAB 5: SIGNAL LAB ====================
+    function setLabSub(s) {
+      state.labSub = s; saveState();
+      document.querySelectorAll('[data-lab-sub]').forEach(b => b.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border ' + (b.getAttribute('data-lab-sub')===s?'bg-brand-600 text-white border-brand-600':'surface-subtle'));
+      ['sends','eq','patch','flow'].forEach(k => document.getElementById('lab-'+k).classList.toggle('hidden', k!==s));
+      if (s==='sends') renderLabSends(); if (s==='eq') renderLabEq(); if (s==='patch') renderLabPatch(); if (s==='flow') renderLabFlow();
+    }
+    const SIM_LEVELS = { main:[78,72,84,76,65,62,40,48], mix1:[45,42,88,60,55,50,20,0], fx1:[10,48,76,66,30,20,0,0] };
+    function renderLabSends() {
+      const lvls = SIM_LEVELS[state.simBus] || SIM_LEVELS.main;
+      const names = ['Kick','Snare','Vox 1','Vox 2','Keys','Gtr','ST IN','FX1'];
+      document.getElementById('lab-sends').innerHTML = `<div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 text-white space-y-3">
+        <div class="flex gap-1.5">${[['main','ST L/R'],['mix1','MIX 1 (PRE)'],['fx1','FX1 (POST)']].map(([k,l])=>`<button onclick="state.simBus='${k}';renderLabSends()" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.simBus===k?'bg-brand-600 text-white':'bg-slate-800 text-slate-300'}">${l}</button>`).join('')}</div>
+        <div class="grid grid-cols-8 gap-1.5 overflow-x-auto min-w-[480px]">${names.map((n,i)=>`<div class="bg-slate-950 rounded-xl border border-slate-800 p-2 flex flex-col items-center gap-2"><span class="text-[10px] font-bold">${n}</span><div class="h-[118px] flex items-center justify-center"><input type="range" min="0" max="100" value="${lvls[i]}" oninput="SIM_LEVELS['${state.simBus}'][${i}]=+this.value" class="v-fader-sm"/></div><span class="text-[10px] font-mono text-slate-400">${lvls[i]}%</span></div>`).join('')}</div>
+      </div>`;
+    }
+    const EQ_DATA = { mvox:['Male Vocal',100,-2,-3,3], fvox:['Female Vocal',120,-3,-2,3.5], speech:['Speech',120,-3,-3.5,2.5], agtr:['Acoustic Gtr',90,-2.5,-3,3], egtr:['Electric Gtr',85,-1.5,-2,1.5], bass:['Bass',40,2,-3,2.5], kick:['Kick',35,3,-6,4], snare:['Snare',80,2,-4,3.5], keys:['Keys',75,-2,-2.5,2], uke:['Ukulele',120,-3,-2,3] };
+    function renderLabEq() {
+      const e = EQ_DATA[state.eqSrc] || EQ_DATA.mvox;
+      document.getElementById('lab-eq').innerHTML = `<div class="surface-card rounded-2xl border p-4 space-y-3"><div class="flex flex-wrap gap-1.5">${Object.entries(EQ_DATA).map(([k,v])=>`<button onclick="state.eqSrc='${k}';renderLabEq()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.eqSrc===k?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${v[0]}</button>`).join('')}</div><div class="bg-slate-950 rounded-xl border border-slate-800 p-2"><svg viewBox="0 0 600 180" class="w-full h-auto"><line x1="0" y1="90" x2="600" y2="90" stroke="#334155" stroke-dasharray="4 4"/><path d="M20 155 Q90 90 190 ${90-e[2]*7} T340 ${90-e[3]*7} T520 ${90-e[4]*7}" fill="none" stroke="var(--brand-400)" stroke-width="4"/></svg></div><div class="text-xs font-mono text-muted">HPF: ${e[1]} Hz · Low: ${e[2]} dB · Mid: ${e[3]} dB · High: ${e[4]>0?'+':''}${e[4]} dB</div></div>`;
+    }
+    function renderLabPatch() {
+      document.getElementById('lab-patch').innerHTML = `<div class="surface-card rounded-2xl border p-3 space-y-3"><div class="flex flex-wrap justify-between gap-2"><div class="flex flex-wrap gap-1.5">${[['worship','Worship'],['band','Full Band'],['duo','Acoustic Duo'],['corp','Corporate']].map(([k,l])=>`<button onclick="state.patch=mkPatch('${k}');saveState();renderLabPatch()" class="px-2.5 py-1 rounded-lg text-xs font-bold surface-subtle border">${l}</button>`).join('')}</div><button onclick="copyText(state.patch.inputs.map(r=>'CH '+r.ch+': '+r.label+' ['+r.type+']').join('\\n'),'Patch copied!')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white">Copy Patch</button></div><div class="overflow-x-auto"><table class="w-full text-xs"><tbody class="divide-y border-token">${state.patch.inputs.map((r,i)=>`<tr><td class="px-2 py-1 font-mono font-bold text-brand-400">${r.ch}</td><td class="px-2 py-1"><input value="${esc(r.label)}" oninput="state.patch.inputs[${i}].label=this.value;saveState()" class="px-1.5 py-0.5 rounded surface-subtle border text-xs w-full"/></td><td class="px-2 py-1 text-soft">${esc(r.type)}</td><td class="px-2 py-1 font-mono text-[10px]">${r.p48?'+48V':''}</td><td class="px-2 py-1 text-soft">${esc(r.dca)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    }
+    const FLOW_NODES = [['ha','HA/Gain','Analog preamp trim to -18 dBFS nominal.'],['p48','+48V/Ø','Phantom power & polarity invert.'],['hpf','HPF','Cuts sub-rumble below 80–120 Hz.'],['eq','PEQ','4-band parametric EQ.'],['dyn','Gate/Comp','Noise gate & dynamics control.'],['tap','PRE/POST','Send tap point selector.'],['fader','Fader','Motorized 100mm channel fader.'],['bus','ST/Mix/FX/Mtx','Output buses to PA, monitors & stream.']];
+    function renderLabFlow() {
+      const cur = FLOW_NODES.find(n => n[0]===state.flowNode) || FLOW_NODES[0];
+      document.getElementById('lab-flow').innerHTML = `<div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 text-white space-y-3"><div class="flex flex-wrap gap-1.5 items-center">${FLOW_NODES.map((n,i)=>`<button onclick="state.flowNode='${n[0]}';renderLabFlow()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${state.flowNode===n[0]?'bg-brand-600 border-brand-400':'bg-slate-800 border-slate-700'}">${n[1]}</button>${i<FLOW_NODES.length-1?'<i class="fa-solid fa-chevron-right text-slate-600 text-[10px]"></i>':''}`).join('')}</div><div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300"><strong class="text-white">${cur[1]}:</strong> ${cur[2]}</div></div>`;
+    }
+
+    // ==================== TAB 6: NET & FW ====================
+    function renderNetFw() {
+      const sw = [['DM3 Firmware V3.10','Sep 2026','Latest OS. Match major version with Editor.'],['DM3 Editor V3.1.0','Mac / Win 11','Offline prep & live control.'],['StageMix','iPad · Free','Wireless mixing over 5 GHz Wi-Fi.'],['MonitorMix','iOS / Android','Up to 10 personal monitor devices.'],['Steinberg USB Driver','18×18 + MIDI','Required for Windows DAW multitrack.'],['Dante Controller / DVS','DM3 Dante','16×16 Ethernet routing & recording.']];
+      document.getElementById('netSwGrid').innerHTML = sw.map(([n,b,d])=>`<div class="p-3 rounded-xl surface-subtle border"><div class="font-bold text-xs">${n}</div><span class="text-[10px] font-mono text-brand-400">${b}</span><p class="text-[11px] text-soft mt-1">${d}</p></div>`).join('');
+      const b = document.getElementById('danteRulesBadge');
+      b.textContent = state.model==='DM3S' ? 'Dante N/A on DM3S' : 'DM3 Dante Ready';
+      b.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ' + (state.model==='DM3S'?'bg-rose-500/15 text-rose-400':'bg-emerald-500/15 text-emerald-400');
+      const dRows = [['Tio1608-D / D2','V1.00+','16-in / 8-out, Auto Setup'],['Rio3224-D3 / 1608-D3','V3.00+','R-series stageboxes'],['RUio1608SB-D / 0804-D','V3.10+','Compact Dante I/O']];
+      document.getElementById('danteMatrixRows').innerHTML = dRows.map(([m,f,c])=>`<tr class="${state.model==='DM3S'?'opacity-40':''}"><td class="px-3 py-1.5 font-mono font-semibold">${m}</td><td class="px-3 py-1.5 font-mono text-brand-400">${f}</td><td class="px-3 py-1.5 text-soft">${c}</td></tr>`).join('');
+      checkIpSubnet();
+    }
+    function loadRecIps() { document.getElementById('ipDm3').value='192.168.0.128'; document.getElementById('ipRtr').value='192.168.0.1'; document.getElementById('ipMask').value='255.255.255.0'; document.getElementById('ipDev').value='192.168.0.10'; checkIpSubnet(); }
+    function toInt(ip) { const p = ip.trim().split('.').map(Number); return (p.length===4 && p.every(n=>!isNaN(n)&&n>=0&&n<=255)) ? (((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3]) : null; }
+    function checkIpSubnet() {
+      const a=toInt(document.getElementById('ipDm3').value), r=toInt(document.getElementById('ipRtr').value), mk=toInt(document.getElementById('ipMask').value), d=toInt(document.getElementById('ipDev').value);
+      const el = document.getElementById('ipSubnetMsg');
+      if ([a,r,mk,d].includes(null)) { el.className='text-xs rounded-xl p-3 border bg-rose-500/10 border-rose-500/40 text-rose-400'; el.textContent='Enter valid IPv4 addresses.'; return; }
+      if (a===r||a===d||r===d) { el.className='text-xs rounded-xl p-3 border bg-rose-500/10 border-rose-500/40 text-rose-400'; el.textContent='IP Conflict! Every device needs a unique IP.'; return; }
+      const ok = ((a&mk)===(r&mk)) && ((a&mk)===(d&mk));
+      el.className = 'text-xs rounded-xl p-3 border ' + (ok?'bg-emerald-500/10 border-emerald-500/40 text-emerald-400':'bg-amber-500/10 border-amber-500/40 text-amber-400');
+      el.textContent = ok ? '✓ All devices share the same subnet — ready for Bridge, StageMix & Editor.' : '⚠ Subnet mismatch! Match the first three octets with your router.';
+    }
+
+    // ==================== TAB 7: FIX IT (14 Symptoms) ====================
+    const FIX_LIST = [
+      ['Audio','No sound from Main PA','Check OMNI OUT 7–8 patch, Stereo Master fader ON, and speaker power.'],
+      ['Audio','Phantom power pop / noise','Mute channels before toggling +48V; inspect XLR cables.'],
+      ['Recording','No USB 2-track recording','Format USB-A drive FAT32 inside DM3 SAVE screen; check RECORDER patch.'],
+      ['Recording','DAW won\'t see DM3','Install Yamaha Steinberg USB Driver and check USB-B cable.'],
+      ['Recording','USB recording cuts off','Check FAT32 4 GB limit (~3.8 hrs stereo) or slow flash drive.'],
+      ['Livestream','Livestream out of sync','Add 30–150 ms Sync Offset in OBS or DM3 Output Delay.'],
+      ['Livestream','Stream muffled / drums too loud','Switch from MTX to Stereo-Linked MIX 1/2 PRE-FADER broadcast mix.'],
+      ['FX','Howling feedback from FX','NEVER route FX Return back into FX1 or FX2 send!'],
+      ['FX','Zero wet FX heard','Check FX1/FX2 wet=100%, POST sends up, and FX RTN faders unmuted.'],
+      ['Network','DM3 Editor connection refused','Match DM3 Firmware & Editor major versions; check subnet.'],
+      ['Network','StageMix mismatch / not found','Plug router into NETWORK port (NOT Dante); turn off mobile data.'],
+      ['Dante','Dante clock conflict','Match 48/96 kHz sample rate and disable switch EEE.'],
+      ['Audio','Hum / ground loop','Use DI Box GND LIFT switch and keep power bricks off audio snakes.'],
+      ['Audio','Muted DCA / Mute Group trap','Check DCA masters and active Mute Groups on home layer.'],
+    ];
+    function renderFixIt() {
+      const cats = ['All','Audio','Recording','Livestream','FX','Network','Dante'];
+      document.getElementById('fixCatPills').innerHTML = cats.map(c=>`<button onclick="state.fixCat='${c}';renderFixIt()" class="px-2.5 py-1 rounded-full text-xs font-bold border ${state.fixCat===c?'bg-brand-600 text-white border-brand-600':'surface-subtle'}">${c}</button>`).join('');
+      const q = (document.getElementById('fixSearch')?.value || '').toLowerCase();
+      const rows = FIX_LIST.filter(([c,t,d]) => (state.fixCat==='All'||c===state.fixCat) && (!q || t.toLowerCase().includes(q) || d.toLowerCase().includes(q)));
+      document.getElementById('fixListWrap').innerHTML = rows.map(([c,t,d],i)=>`<details class="surface-card rounded-2xl border overflow-hidden" ${i===0?'open':''}><summary class="px-4 py-3 cursor-pointer list-none flex justify-between items-center"><span class="text-xs sm:text-sm font-bold"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-600/20 text-brand-400 mr-2">${c}</span>${t}</span><i class="fa-solid fa-chevron-down text-xs text-soft"></i></summary><div class="px-4 pb-3 pt-2 border-t border-token text-xs text-muted">${d}</div></details>`).join('');
+    }
+
+    // ==================== WEB AUDIO SOUNDCHECK TOOLKIT ====================
+    let actx=null, tSrc=null, tGain=null, tType='1000', tOn=false, bpm=120, taps=[];
+    function getAudioCtx() { const AC=window.AudioContext||window.webkitAudioContext; if(!actx) actx=new AC(); if(actx.state==='suspended') actx.resume(); return actx; }
+    function setToneType(t) { tType=t; document.querySelectorAll('[data-tbtn]').forEach(b=>b.className='py-1.5 rounded-lg border '+(b.getAttribute('data-tbtn')===t?'bg-brand-600 text-white border-brand-600':'surface-card')); if(tOn){stopTone();startTone();} }
+    function updateToneGain(v) { document.getElementById('toneGainPct').textContent=Math.round((v/0.5)*100)+'%'; if(tGain) tGain.gain.setTargetAtTime(+v, actx.currentTime, 0.03); }
+    function toggleTone() { tOn ? stopTone() : startTone(); }
+    function startTone() {
+      try {
+        const ctx = getAudioCtx();
+        tGain = ctx.createGain(); tGain.gain.value = +document.getElementById('toneGainSlider').value; tGain.connect(ctx.destination);
+        if (tType==='pink') {
+          const buf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate), out = buf.getChannelData(0);
+          let b0=0,b1=0,b2=0; for(let i=0;i<out.length;i++){const w=Math.random()*2-1;b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;out[i]=(b0+b1+b2+w*.05)*.4;}
+          tSrc = ctx.createBufferSource(); tSrc.buffer=buf; tSrc.loop=true;
+        } else { tSrc = ctx.createOscillator(); tSrc.type='sine'; tSrc.frequency.value=+tType; }
+        tSrc.connect(tGain); tSrc.start(); tOn=true;
+        document.getElementById('toneBadge').textContent='PLAYING'; document.getElementById('toneBadge').className='text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+        document.getElementById('btnToneToggle').innerHTML='<i class="fa-solid fa-stop mr-1.5"></i>Stop Tone';
+      } catch(e){ showToast('Audio unavailable','error'); }
+    }
+    function stopTone() {
+      try{if(tSrc){tSrc.stop();tSrc.disconnect();tSrc=null;}}catch(e){}
+      tOn=false;
+      const b=document.getElementById('toneBadge'); if(b){b.textContent='STOPPED';b.className='text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200';}
+      const p=document.getElementById('btnToneToggle'); if(p) p.innerHTML='<i class="fa-solid fa-play mr-1.5"></i>Play Tone';
+    }
+    function setBpm(v) {
+      bpm = Math.max(50, Math.min(200, Math.round(+v)));
+      document.getElementById('bpmOut').textContent=bpm; document.getElementById('bpmRange').value=bpm;
+      const q=60000/bpm;
+      document.getElementById('delayGrid').innerHTML = [['1/4',q],['1/8',q/2],['1/8D',q*0.75],['1/16',q/4],['1/4T',q*2/3]].map(([l,ms])=>`<button onclick="copyText('${ms.toFixed(1)} ms','Copied ${l}')" class="p-1.5 rounded-lg surface-card border text-center"><div class="text-soft">${l}</div><div class="font-mono font-bold">${ms.toFixed(0)}ms</div></button>`).join('');
+    }
+    function tapTempo() { const now=performance.now(); if(taps.length && now-taps[taps.length-1]>2200) taps=[]; taps.push(now); if(taps.length>5) taps.shift(); if(taps.length>=2) setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1))); }
+    function previewDelayPulse() {
+      try {
+        const ctx=getAudioCtx(), d=(60/bpm)*0.75;
+        [0,1,2,3].forEach(i=>{
+          const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*d;
+          o.frequency.value=i===0?880:660; g.gain.setValueAtTime(0.08*Math.pow(0.55,i),t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.09);
+        });
+      } catch(e){}
+    }
+
+    // ==================== BACKUP, RESET & CORE SHELL ====================
+    function openSettingsModal() { updateThemeModeUI(); openModal('settingsModal'); }
+    function exportBackup() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='dm3_studio_v4_backup.json'; a.click(); showToast('Backup exported','success'); }
+    function importBackup(ev) { const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const p=JSON.parse(r.result);state={...state,...p};saveState();initApp();closeModal('settingsModal');showToast('Backup restored!','success');}catch(e){showToast('Invalid JSON','error');}}; r.readAsText(f); }
+    function askReset(scope) {
+      const area=document.getElementById('resetConfirmArea');
+      area.innerHTML=`<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs space-y-2"><div class="font-bold text-rose-400">Confirm ${scope==='all'?'Factory Reset':'Checklist Reset'}?</div><div class="flex gap-2"><button onclick="doReset('${scope}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">Yes, Reset</button><button onclick="closeModal('settingsModal')" class="px-3 py-1.5 rounded-lg surface-subtle border">Cancel</button></div></div>`;
+    }
+    function doReset(scope) {
+      if(scope==='checklist'){state.checked={};state.wfChecked={};}
+      else {localStorage.removeItem(STORAGE_KEY); state.checked={};state.notes={};state.wfChecked={};state.wfNotes={};state.wfPhotos={};state.patch=mkPatch('worship'); state.live.mixer=defaultLiveMixer(); state.live.quickScenes=DEFAULT_QUICK_SCENES;}
+      saveState(); closeModal('settingsModal'); initApp(); showToast('Reset complete','success');
+    }
+
+    function setModel(m) { state.model=m; saveState(); initApp(); }
+    function setTheme(t) { state.theme=t; document.documentElement.setAttribute('data-theme',t); saveState(); updateThemeModeUI(); }
+    function toggleMode() { state.mode=state.mode==='dark'?'light':'dark'; document.documentElement.setAttribute('data-mode',state.mode); saveState(); updateThemeModeUI(); }
+    function updateThemeModeUI() {
+      document.querySelectorAll('[data-tdot]').forEach(d=>d.classList.toggle('ring-2', d.getAttribute('data-tdot')===state.theme));
+      const isDark = state.mode === 'dark';
+      const mb=document.getElementById('btnModeSwitch');
+      if(mb) mb.innerHTML = isDark?'<i class="fa-solid fa-sun text-amber-400"></i>Light Studio':'<i class="fa-solid fa-moon"></i>Dark Booth';
+      document.getElementById('btnHeaderMode').innerHTML = isDark ? '<i class="fa-solid fa-sun text-xs text-amber-400"></i>' : '<i class="fa-solid fa-moon text-xs text-slate-700"></i>';
+      document.getElementById('btnModelDM3').className = state.model==='DM3'?'px-2 sm:px-2.5 py-1 rounded-lg bg-brand-600 text-white':'px-2 sm:px-2.5 py-1 rounded-lg text-soft';
+      document.getElementById('btnModelDM3S').className = state.model==='DM3S'?'px-2 sm:px-2.5 py-1 rounded-lg bg-brand-600 text-white':'px-2 sm:px-2.5 py-1 rounded-lg text-soft';
+    }
+    function updateProgressPill() {
+      const done = Object.values(state.checked).filter(Boolean).length;
+      const p = document.getElementById('headerProgressPill');
+      if (done >= 25) { p.textContent='Show Ready'; p.className='hidden sm:inline-flex text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'; }
+      else { p.textContent=`${done}/25`; p.className='hidden sm:inline-flex text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-700/70 text-slate-200 border border-slate-600/60'; }
+    }
+    function setTab(t) {
+      state.tab=t; saveState();
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.add('hidden'));
+      document.getElementById('tab-'+t)?.classList.remove('hidden');
+      document.querySelectorAll('[data-nav]').forEach(b=>{
+        const act=b.getAttribute('data-nav')===t;
+        b.className=(b.getAttribute('data-nav')==='live'?'relative ':'')+'flex flex-col items-center justify-center py-1 rounded-xl text-[10px] min-h-[44px] transition-all '+(act?'bg-brand-600/20 text-brand-400 font-bold':'text-soft font-medium');
+      });
+      document.getElementById('mainScroll').scrollTop=0;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { ['bridgeModal','confirmActionModal','toolkitModal','settingsModal','zoomModal'].forEach(closeModal); }
+      if (state.tab === 'steps' && state.wizardMode && document.activeElement.tagName !== 'INPUT') {
+        if (e.key === 'ArrowRight') wizStep(1);
+        if (e.key === 'ArrowLeft') wizStep(-1);
+      }
+    });
+
+    function initApp() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-mode', state.mode);
+      document.body.classList.toggle('animate-flow', state.flowAnim);
+      applyOriginDetection();
+
+      // Sync Live Control inputs
+      document.getElementById('liveHost').value = state.live.host;
+      document.getElementById('liveProtocol').value = state.live.protocol;
+      document.getElementById('livePort').value = state.live.port;
+      bridgeWsOpen = (state.live.controlMode === 'demo');
+      dm3Connected = (state.live.controlMode === 'demo');
+
+      updateThemeModeUI();
+      updateProgressPill();
+      updateLiveStatusUI();
+      renderLiveMixer();
+      renderSceneStrip();
+      setLogFilter('ALL');
+      startMeterLoop();
+      renderWorkflows();
+      renderSteps();
+      renderIoMap();
+      setLabSub(state.labSub);
+      renderNetFw();
+      renderFixIt();
+      setToneType('1000');
+      setBpm(120);
+      setTab(state.tab);
+      addProtoLog('SYS', 'Yamaha DM3 Setup Studio v5 initialized in ' + (state.live.controlMode === 'demo' ? 'Demo mode.' : 'Live Bridge mode.'));
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
